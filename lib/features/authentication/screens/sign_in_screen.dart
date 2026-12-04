@@ -28,12 +28,32 @@ class _SignInScreenState extends State<SignInScreen> {
       return;
     }
     setState(() => _loading = true);
-    await Future<void>.delayed(const Duration(milliseconds: 900));
-    if (!mounted) return;
-    setState(() => _loading = false);
-    Navigator.of(
-      context,
-    ).pushReplacement(AppRoutes.onboarding(const MainShell(isGuest: false)));
+    try {
+      final user = await AuthApiService.instance.login(
+        phone: _phone.text,
+        password: _password.text,
+        role: 'customer',
+      );
+      await ProfileService.instance.updateProfile(
+        name: user.fullName,
+        phone: user.phone,
+        email: user.email,
+      );
+      if (!mounted) return;
+      Navigator.of(
+        context,
+      ).pushReplacement(AppRoutes.onboarding(const MainShell(isGuest: false)));
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() => _error = error.message);
+    } on FormatException {
+      if (!mounted) return;
+      setState(
+        () => _error = 'Sign-in returned an invalid response. Please retry.',
+      );
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
   @override

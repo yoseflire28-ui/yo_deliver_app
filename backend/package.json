@@ -1,0 +1,25 @@
+{
+  "name": "yo-deliver-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "REST API for the YO Deliver Flutter applications",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "db:check": "node scripts/check-db.js",
+    "db:inspect-auth": "node scripts/inspect-auth-schema.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "jsonwebtoken": "^9.0.2",
+    "mysql2": "^3.14.2",
+    "zod": "^4.6.7"
+  }
+}

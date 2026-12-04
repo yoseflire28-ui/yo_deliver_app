@@ -54,3 +54,23 @@ class AppColors {
     _isDark = dark;
   }
 }
+
+class OwnerColors {
+  static const primary = Color(0xFFFF6B00);
+  static const buttonGradientStart = Color(0xFFFF8A00);
+  static const buttonGradientEnd = Color(0xFFFF4D00);
+  static const logoOrange = Color(0xFFF97316);
+  static const accent = Color(0xFFE8480C);
+
+  static const background = Color(0xFF121212);
+  static const cardSurface = Color(0xFF1C1C1E);
+  static const inputBackground = Color(0xFF202020);
+  static const unselectedChip = Color(0xFF262626);
+  static const border = Color(0xFF2E2E2E);
+
+  static const primaryText = Color(0xFFFFFFFF);
+  static const secondaryText = Color(0xFFA3A3A3);
+  static const mutedText = Color(0xFF7A7A7A);
+
+  static const rating = Color(0xFFFFB400);
+}

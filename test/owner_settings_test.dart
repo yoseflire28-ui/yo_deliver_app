@@ -141,7 +141,7 @@ void main() {
   });
 
   testWidgets(
-    'logout clears the demo session and the shared owner login reopens the shell',
+    'logout clears the demo session and unauthenticated owner login is rejected',
     (WidgetTester tester) async {
       await tester.pumpWidget(const MaterialApp(home: OwnerSettingsScreen()));
       await tester.pumpAndSettle();
@@ -166,11 +166,9 @@ void main() {
       await tester.tap(find.text('Login'));
       await tester.pumpAndSettle();
 
-      expect(service.ownerSessionActive, isTrue);
-      expect(find.text('Owner Dashboard'), findsOneWidget);
-      await tester.tap(find.text('More'));
-      await tester.pumpAndSettle();
-      expect(find.text('Restaurant Owner • More'), findsOneWidget);
+      expect(service.ownerSessionActive, isFalse);
+      expect(find.text('Owner Dashboard'), findsNothing);
+      expect(find.text('The request could not be completed.'), findsOneWidget);
     },
   );
 }

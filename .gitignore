@@ -32,6 +32,11 @@ migrate_working_dir/
 .pub/
 /build/
 /coverage/
+**/.env
+**/.env.*
+!**/.env.example
+**/node_modules/
+npm-debug.log*
 
 # Symbolication related
 app.*.symbols

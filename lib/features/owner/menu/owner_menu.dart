@@ -600,7 +600,7 @@ class _OwnerFoodCard extends StatelessWidget {
                   Text(
                     '${_formatEtb(food.price)} ETB',
                     style: const TextStyle(
-                      color: AppColors.ember,
+                      color: OwnerColors.primary,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -624,15 +624,15 @@ class _OwnerFoodArtwork extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (Color color, IconData icon) = switch (style) {
-      'red' => (AppColors.brandRoastRed, Icons.rice_bowl_rounded),
-      'gold' => (AppColors.brandSunnyYellow, Icons.local_dining_rounded),
-      'peach' => (AppColors.brandSoftPeach, Icons.dinner_dining_rounded),
-      'cream' => (AppColors.brandWarmCream, Icons.restaurant_rounded),
-      'green' => (const Color(0xFF63805A), Icons.soup_kitchen_rounded),
-      'orange' => (AppColors.brandPrimary, Icons.ramen_dining_rounded),
-      'brown' => (const Color(0xFF795548), Icons.flatware_rounded),
-      'yellow' => (AppColors.brandGold, Icons.local_drink_rounded),
-      _ => (const Color(0xFF5D4037), Icons.coffee_rounded),
+      'red' => (OwnerColors.accent, Icons.rice_bowl_rounded),
+      'gold' => (OwnerColors.rating, Icons.local_dining_rounded),
+      'peach' => (OwnerColors.logoOrange, Icons.dinner_dining_rounded),
+      'cream' => (OwnerColors.buttonGradientStart, Icons.restaurant_rounded),
+      'green' => (OwnerColors.primary, Icons.soup_kitchen_rounded),
+      'orange' => (OwnerColors.primary, Icons.ramen_dining_rounded),
+      'brown' => (OwnerColors.buttonGradientEnd, Icons.flatware_rounded),
+      'yellow' => (OwnerColors.rating, Icons.local_drink_rounded),
+      _ => (OwnerColors.logoOrange, Icons.coffee_rounded),
     };
     return Container(
       height: height,
@@ -642,7 +642,7 @@ class _OwnerFoodArtwork extends StatelessWidget {
           colors: [color.withValues(alpha: 0.75), color],
         ),
       ),
-      child: Icon(icon, size: 54, color: AppColors.brandWhite),
+      child: Icon(icon, size: 54, color: OwnerColors.background),
     );
   }
 }
@@ -657,7 +657,7 @@ class _OwnerFoodAvailabilityBadge extends StatelessWidget {
     return Text(
       status.label,
       style: TextStyle(
-        color: isAvailable ? const Color(0xFF4CAF50) : AppColors.brandGold,
+        color: isAvailable ? const Color(0xFF4CAF50) : OwnerColors.accent,
         fontWeight: FontWeight.w700,
         fontSize: 12,
       ),
@@ -812,7 +812,7 @@ class _OwnerFoodFormScreenState extends State<OwnerFoodFormScreen> {
             title: const Text('Popular food item'),
             value: _popular,
             onChanged: (value) => setState(() => _popular = value),
-            activeThumbColor: AppColors.ember,
+            activeThumbColor: OwnerColors.primary,
           ),
           const SizedBox(height: 12),
           FilledButton(
@@ -935,8 +935,11 @@ class OwnerFoodCategoriesScreen extends StatelessWidget {
               Card(
                 child: ListTile(
                   leading: const CircleAvatar(
-                    backgroundColor: AppColors.brandWarmCream,
-                    child: Icon(Icons.category_rounded, color: AppColors.ember),
+                    backgroundColor: OwnerColors.unselectedChip,
+                    child: Icon(
+                      Icons.category_rounded,
+                      color: OwnerColors.primary,
+                    ),
                   ),
                   title: Text(category.name),
                   subtitle: Text(

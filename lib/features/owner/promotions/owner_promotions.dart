@@ -461,9 +461,9 @@ class _PromotionStatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Chip(
     label: Text(status.label),
-    backgroundColor: AppColors.brandSoftPeach,
+    backgroundColor: OwnerColors.primary,
     labelStyle: const TextStyle(
-      color: AppColors.brandCharcoal,
+      color: OwnerColors.background,
       fontWeight: FontWeight.w700,
       fontSize: 11,
     ),
@@ -649,7 +649,7 @@ class _OwnerPromotionFormScreenState extends State<OwnerPromotionFormScreen> {
               padding: EdgeInsets.only(top: 6),
               child: Text(
                 'End date must be after start date.',
-                style: TextStyle(color: AppColors.brandDeepChiliRed),
+                style: TextStyle(color: OwnerColors.accent),
               ),
             ),
           const SizedBox(height: 16),

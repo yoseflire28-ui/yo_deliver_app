@@ -375,7 +375,7 @@ class _OwnerSalesChart extends StatelessWidget {
                         widthFactor: 0.72,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: AppColors.ember,
+                            color: OwnerColors.primary,
                             borderRadius: BorderRadius.circular(4),
                           ),
                         ),
@@ -628,10 +628,10 @@ class _PopularFoodCard extends StatelessWidget {
     return Card(
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: AppColors.brandSoftPeach,
+          backgroundColor: OwnerColors.primary,
           child: Text(
             '$rank',
-            style: const TextStyle(color: AppColors.brandCharcoal),
+            style: const TextStyle(color: OwnerColors.background),
           ),
         ),
         title: Text(item.food),

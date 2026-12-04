@@ -54,3 +54,33 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+## Backend API (initial integration)
+
+The Node.js API is in `backend/`. It currently provides database health and
+authentication endpoints; restaurant, menu, cart, order, and owner-management
+data endpoints have not yet been integrated.
+
+1. Copy `backend/.env.example` to `backend/.env` and set the TiDB Cloud
+   connection values. The inspected application schema is `yo_deliver`; do not
+   use the TiDB system schema `sys` for application data.
+2. Set `JWT_ACCESS_SECRET` to a randomly generated secret with at least 32
+   bytes. Keep `.env` local; it is ignored by Git.
+3. From `backend/`, run `npm ci`, `npm run db:check`, then `npm start`.
+4. Verify the API with `Invoke-RestMethod http://localhost:3000/api/health`.
+   The health response reports API/database availability and contains no
+   connection credentials.
+
+Run Flutter against the local API with `flutter run`. Android emulators need
+the host-loopback URL:
+
+```powershell
+flutter run --dart-define=YO_API_BASE_URL=http://10.0.2.2:3000/api
+```
+
+Use an HTTPS API URL for deployed builds. Customer and restaurant-owner login
+use the API, with tokens stored in secure storage. Customer registration is
+temporarily unavailable: the existing OTP screen is local-only, and no SMS
+verification provider is configured, so the API refuses to create unverified
+accounts. Configure and integrate server-side phone verification before
+enabling registration.

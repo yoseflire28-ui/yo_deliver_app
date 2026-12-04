@@ -68,8 +68,8 @@ class OwnerSettingsScreen extends StatelessWidget {
               icon: const Icon(Icons.logout_rounded),
               label: const Text('Log Out'),
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.brandDeepChiliRed,
-                side: const BorderSide(color: AppColors.brandDeepChiliRed),
+                foregroundColor: OwnerColors.accent,
+                side: const BorderSide(color: OwnerColors.accent),
                 minimumSize: const Size.fromHeight(52),
               ),
             ),
@@ -104,6 +104,17 @@ Future<void> _confirmOwnerLogout(BuildContext context) async {
   );
   if (shouldLogout != true || !context.mounted) return;
 
+  if (!OwnerSettingsService.instance.isDemoSession) {
+    try {
+      await AuthApiService.instance.logout(role: 'restaurant_owner');
+    } on ApiException catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.message)));
+    }
+  }
+  if (!context.mounted) return;
   OwnerSettingsService.instance.endDemoSession();
   Navigator.of(context).pushAndRemoveUntil<void>(
     AppRoutes.feature(const OwnerLoginScreen()),
@@ -121,7 +132,7 @@ class _OwnerSettingsSectionHeader extends StatelessWidget {
     child: Text(
       title,
       style: Theme.of(context).textTheme.labelLarge?.copyWith(
-        color: AppColors.ember,
+        color: OwnerColors.primary,
         fontWeight: FontWeight.w800,
         letterSpacing: 1,
       ),
@@ -147,7 +158,7 @@ class _OwnerSettingsTile extends StatelessWidget {
     margin: const EdgeInsets.only(bottom: 8),
     child: ListTile(
       minVerticalPadding: 13,
-      leading: Icon(icon, color: AppColors.ember),
+      leading: Icon(icon, color: OwnerColors.primary),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
       subtitle: Text(subtitle),
       trailing: const Icon(Icons.chevron_right_rounded),
@@ -183,11 +194,11 @@ class OwnerAccountScreen extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: 42,
-                    backgroundColor: AppColors.ember,
+                    backgroundColor: OwnerColors.primary,
                     child: Text(
                       account.firstName.characters.first.toUpperCase(),
                       style: const TextStyle(
-                        color: AppColors.brandWhite,
+                        color: OwnerColors.background,
                         fontSize: 30,
                         fontWeight: FontWeight.w800,
                       ),
@@ -557,7 +568,7 @@ class OwnerNotificationSettingsScreen extends StatelessWidget {
                 ),
                 value: service.allNotificationsEnabled,
                 onChanged: service.setAllNotifications,
-                activeThumbColor: AppColors.ember,
+                activeThumbColor: OwnerColors.primary,
               ),
             ),
             const SizedBox(height: 8),
@@ -569,7 +580,7 @@ class OwnerNotificationSettingsScreen extends StatelessWidget {
                   value: service.isNotificationEnabled(preference),
                   onChanged: (enabled) =>
                       service.setNotification(preference, enabled),
-                  activeThumbColor: AppColors.ember,
+                  activeThumbColor: OwnerColors.primary,
                 ),
               ),
           ],
@@ -785,7 +796,7 @@ class OwnerAboutScreen extends StatelessWidget {
             errorBuilder: (_, _, _) => const Icon(
               Icons.restaurant_rounded,
               size: 80,
-              color: AppColors.ember,
+              color: OwnerColors.primary,
             ),
           ),
         ),
@@ -876,13 +887,13 @@ class _OwnerDemoNotice extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(
-      color: AppColors.brandWarmCream,
+      color: OwnerColors.cardSurface,
       borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: AppColors.brandSoftPeach),
+      border: Border.all(color: OwnerColors.border),
     ),
     child: Text(
       message,
-      style: const TextStyle(color: AppColors.brandCharcoal, height: 1.4),
+      style: const TextStyle(color: OwnerColors.secondaryText, height: 1.4),
     ),
   );
 }

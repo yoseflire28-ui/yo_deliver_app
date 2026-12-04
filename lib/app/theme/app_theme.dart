@@ -139,4 +139,104 @@ class AppTheme {
 
   static final ThemeData light = _build(Brightness.dark);
   static final ThemeData dark = _build(Brightness.dark);
+
+  static final ThemeData owner = dark.copyWith(
+    scaffoldBackgroundColor: OwnerColors.background,
+    colorScheme: dark.colorScheme.copyWith(
+      primary: OwnerColors.primary,
+      onPrimary: OwnerColors.background,
+      secondary: OwnerColors.logoOrange,
+      onSecondary: OwnerColors.background,
+      error: OwnerColors.accent,
+      onError: OwnerColors.background,
+      surfaceTint: OwnerColors.primary,
+      surface: OwnerColors.background,
+      onSurface: OwnerColors.primaryText,
+      onSurfaceVariant: OwnerColors.secondaryText,
+      outline: OwnerColors.border,
+      outlineVariant: OwnerColors.border,
+      surfaceContainerLowest: OwnerColors.background,
+      surfaceContainerLow: OwnerColors.cardSurface,
+      surfaceContainer: OwnerColors.cardSurface,
+      surfaceContainerHigh: OwnerColors.cardSurface,
+      surfaceContainerHighest: OwnerColors.cardSurface,
+    ),
+    cardColor: OwnerColors.cardSurface,
+    dialogTheme: const DialogThemeData(
+      backgroundColor: OwnerColors.cardSurface,
+    ),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: OwnerColors.background,
+      foregroundColor: OwnerColors.primaryText,
+      surfaceTintColor: Colors.transparent,
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: OwnerColors.cardSurface,
+      modalBackgroundColor: OwnerColors.cardSurface,
+    ),
+    popupMenuTheme: const PopupMenuThemeData(
+      color: OwnerColors.cardSurface,
+      textStyle: TextStyle(color: OwnerColors.primaryText),
+    ),
+    snackBarTheme: const SnackBarThemeData(
+      backgroundColor: OwnerColors.cardSurface,
+      contentTextStyle: TextStyle(color: OwnerColors.primaryText),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        backgroundColor: OwnerColors.primary,
+        foregroundColor: OwnerColors.background,
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: OwnerColors.primary,
+        foregroundColor: OwnerColors.background,
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: OwnerColors.primary),
+    ),
+    dividerColor: OwnerColors.border,
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: OwnerColors.inputBackground,
+      hintStyle: const TextStyle(color: OwnerColors.mutedText),
+      labelStyle: const TextStyle(color: OwnerColors.secondaryText),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: OwnerColors.border),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: OwnerColors.primary, width: 1.5),
+      ),
+    ),
+    chipTheme: const ChipThemeData(
+      backgroundColor: OwnerColors.unselectedChip,
+      selectedColor: OwnerColors.primary,
+      side: BorderSide(color: OwnerColors.border),
+      labelStyle: TextStyle(color: OwnerColors.primaryText),
+      secondaryLabelStyle: TextStyle(color: OwnerColors.background),
+    ),
+    bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+      backgroundColor: OwnerColors.cardSurface,
+      selectedItemColor: OwnerColors.primary,
+      unselectedItemColor: OwnerColors.mutedText,
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: OwnerColors.cardSurface,
+      indicatorColor: OwnerColors.primary.withValues(alpha: 0.18),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => TextStyle(
+          color: states.contains(WidgetState.selected)
+              ? OwnerColors.primary
+              : OwnerColors.mutedText,
+        ),
+      ),
+    ),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(
+      color: OwnerColors.primary,
+    ),
+  );
 }

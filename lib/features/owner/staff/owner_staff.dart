@@ -297,11 +297,11 @@ class _OwnerStaffScreenState extends State<OwnerStaffScreen> {
                       OwnerStaffDetailsScreen(staffId: member.id),
                     ),
                     leading: CircleAvatar(
-                      backgroundColor: AppColors.brandSoftPeach,
+                      backgroundColor: OwnerColors.primary,
                       child: Text(
                         member.firstName.characters.first,
                         style: const TextStyle(
-                          color: AppColors.brandCharcoal,
+                          color: OwnerColors.background,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
@@ -329,9 +329,14 @@ class _StaffStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) => Chip(
     label: Text(status.name[0].toUpperCase() + status.name.substring(1)),
     backgroundColor: status == OwnerStaffStatus.active
-        ? const Color(0xFFDDF2E5)
-        : AppColors.brandLightSand,
-    labelStyle: const TextStyle(color: AppColors.brandCharcoal, fontSize: 11),
+        ? const Color(0xFF1E3A2A)
+        : OwnerColors.unselectedChip,
+    labelStyle: TextStyle(
+      color: status == OwnerStaffStatus.active
+          ? const Color(0xFF75D99B)
+          : OwnerColors.secondaryText,
+      fontSize: 11,
+    ),
     side: BorderSide.none,
   );
 }
@@ -569,12 +574,12 @@ class OwnerStaffDetailsScreen extends StatelessWidget {
           children: [
             CircleAvatar(
               radius: 36,
-              backgroundColor: AppColors.brandSoftPeach,
+              backgroundColor: OwnerColors.primary,
               child: Text(
                 member.firstName.characters.first,
                 style: const TextStyle(
                   fontSize: 26,
-                  color: AppColors.brandCharcoal,
+                  color: OwnerColors.background,
                 ),
               ),
             ),
@@ -698,7 +703,7 @@ class _RolePermissionCard extends StatelessWidget {
   Widget build(BuildContext context) => Card(
     margin: const EdgeInsets.only(bottom: 10),
     child: ListTile(
-      leading: Icon(icon, color: AppColors.ember),
+      leading: Icon(icon, color: OwnerColors.primary),
       title: Text(role),
       subtitle: Text(description),
     ),

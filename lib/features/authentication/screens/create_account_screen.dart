@@ -37,13 +37,33 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       );
     } else {
       setState(() => _loading = true);
-      await Future<void>.delayed(const Duration(milliseconds: 800));
-      if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-        AppRoutes.onboarding(
-          OtpScreen(phone: _phone.text, purpose: OtpPurpose.registration),
-        ),
-      );
+      try {
+        final user = await AuthApiService.instance.registerCustomer(
+          fullName: _name.text.trim(),
+          phone: _phone.text,
+          password: _password.text,
+        );
+        await ProfileService.instance.updateProfile(
+          name: user.fullName,
+          phone: user.phone,
+        );
+        if (!mounted) return;
+        Navigator.of(context).pushReplacement(
+          AppRoutes.onboarding(
+            OtpScreen(phone: user.phone, purpose: OtpPurpose.registration),
+          ),
+        );
+      } on ApiException catch (error) {
+        if (!mounted) return;
+        setState(() => _error = error.message);
+      } on FormatException {
+        if (!mounted) return;
+        setState(
+          () => _error = 'Account creation returned an invalid response.',
+        );
+      } finally {
+        if (mounted) setState(() => _loading = false);
+      }
     }
   }
 

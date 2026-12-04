@@ -56,7 +56,8 @@ class OwnerSettingsService extends ChangeNotifier {
 
   static final instance = OwnerSettingsService._();
 
-  bool _ownerSessionActive = true;
+  bool _ownerSessionActive = false;
+  bool _isDemoSession = false;
   OwnerAccountData _account = const OwnerAccountData(
     firstName: 'Demo',
     lastName: 'Owner',
@@ -69,17 +70,42 @@ class OwnerSettingsService extends ChangeNotifier {
   };
 
   bool get ownerSessionActive => _ownerSessionActive;
+  bool get isDemoSession => _isDemoSession;
   OwnerAccountData get account => _account;
   Map<OwnerNotificationPreference, bool> get notificationPreferences =>
       Map.unmodifiable(_notifications);
 
   void startDemoSession() {
     _ownerSessionActive = true;
+    _isDemoSession = true;
+    notifyListeners();
+  }
+
+  void startAuthenticatedSession({
+    required String fullName,
+    required String phone,
+    String? email,
+  }) {
+    final nameParts = fullName.trim().split(RegExp(r'\s+'));
+    final digits = phone.replaceAll(RegExp(r'\D'), '');
+    final phoneDigits = digits.startsWith('251') ? digits.substring(3) : digits;
+    if (nameParts.isEmpty || phoneDigits.length != 9) {
+      throw const FormatException('The owner profile is incomplete.');
+    }
+    _account = OwnerAccountData(
+      firstName: nameParts.first,
+      lastName: nameParts.skip(1).join(' '),
+      email: email ?? '',
+      phoneDigits: phoneDigits,
+    );
+    _ownerSessionActive = true;
+    _isDemoSession = false;
     notifyListeners();
   }
 
   void endDemoSession() {
     _ownerSessionActive = false;
+    _isDemoSession = false;
     notifyListeners();
   }
 

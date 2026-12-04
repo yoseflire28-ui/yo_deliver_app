@@ -79,7 +79,7 @@ class OwnerMoreScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.1),
+                color: OwnerColors.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: const Text(
@@ -102,8 +102,8 @@ class OwnerMoreScreen extends StatelessWidget {
     child: ListTile(
       minVerticalPadding: 16,
       leading: CircleAvatar(
-        backgroundColor: AppColors.ember,
-        child: Icon(icon, color: AppColors.brandWhite),
+        backgroundColor: OwnerColors.primary,
+        child: Icon(icon, color: OwnerColors.background),
       ),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
       subtitle: Text(subtitle),
@@ -424,13 +424,13 @@ class _TableMetric extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.cardSurface,
+        color: OwnerColors.cardSurface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: OwnerColors.border),
       ),
       child: Column(
         children: [
-          Icon(icon, size: 19, color: AppColors.ember),
+          Icon(icon, size: 19, color: OwnerColors.primary),
           const SizedBox(height: 5),
           Text('$value', style: Theme.of(context).textTheme.titleMedium),
           Text(
@@ -495,12 +495,12 @@ class _RestaurantTableCard extends StatelessWidget {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.13),
+                  color: OwnerColors.primary.withValues(alpha: 0.13),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Icon(
                   Icons.table_restaurant_rounded,
-                  color: AppColors.ember,
+                  color: OwnerColors.primary,
                 ),
               ),
               const SizedBox(width: 12),
@@ -533,7 +533,9 @@ class _RestaurantTableCard extends StatelessWidget {
                     ? Icons.qr_code_2_rounded
                     : Icons.qr_code_rounded,
                 size: 17,
-                color: table.qrActive ? AppColors.ember : AppColors.mutedText,
+                color: table.qrActive
+                    ? OwnerColors.primary
+                    : OwnerColors.mutedText,
               ),
               const SizedBox(width: 6),
               Text(
@@ -578,9 +580,9 @@ class _TableStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = switch (status) {
       RestaurantTableStatus.available => const Color(0xFF2E9D68),
-      RestaurantTableStatus.occupied => AppColors.ember,
+      RestaurantTableStatus.occupied => OwnerColors.primary,
       RestaurantTableStatus.reserved => const Color(0xFFB7791F),
-      RestaurantTableStatus.unavailable => AppColors.secondaryText,
+      RestaurantTableStatus.unavailable => OwnerColors.secondaryText,
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
@@ -818,7 +820,7 @@ class OwnerTableQrScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: AppColors.rating.withValues(alpha: 0.14),
+                    color: OwnerColors.rating.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: const Text(
@@ -1026,9 +1028,9 @@ class _PrintableQrCard extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.all(compact ? 20 : 28),
       decoration: BoxDecoration(
-        color: AppColors.brandWhite,
+        color: OwnerColors.background,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: OwnerColors.border),
         boxShadow: const [
           BoxShadow(
             color: Color(0x22000000),
@@ -1044,12 +1046,12 @@ class _PrintableQrCard extends StatelessWidget {
             width: 56,
             height: 56,
             decoration: const BoxDecoration(
-              color: AppColors.ember,
+              color: OwnerColors.logoOrange,
               shape: BoxShape.circle,
             ),
             child: const Icon(
               Icons.restaurant_rounded,
-              color: AppColors.brandWhite,
+              color: OwnerColors.background,
               size: 30,
             ),
           ),
@@ -1057,7 +1059,7 @@ class _PrintableQrCard extends StatelessWidget {
           const Text(
             'YO DELIVER',
             style: TextStyle(
-              color: AppColors.ember,
+              color: OwnerColors.logoOrange,
               fontSize: 13,
               fontWeight: FontWeight.w900,
               letterSpacing: 1.8,
@@ -1068,7 +1070,7 @@ class _PrintableQrCard extends StatelessWidget {
             RestaurantTableService.restaurantName,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              color: AppColors.brandCharcoal,
+              color: OwnerColors.background,
               fontSize: 19,
               fontWeight: FontWeight.w800,
             ),
@@ -1077,7 +1079,7 @@ class _PrintableQrCard extends StatelessWidget {
           Text(
             'TABLE ${table.number}',
             style: const TextStyle(
-              color: AppColors.ember,
+              color: OwnerColors.primary,
               fontSize: 22,
               fontWeight: FontWeight.w900,
               letterSpacing: 1.2,
@@ -1090,7 +1092,7 @@ class _PrintableQrCard extends StatelessWidget {
               data: RestaurantTableService.instance.qrPayload(table),
               version: QrVersions.auto,
               size: size,
-              backgroundColor: AppColors.brandWhite,
+              backgroundColor: OwnerColors.primaryText,
               errorCorrectionLevel: QrErrorCorrectLevel.H,
               semanticsLabel: 'YO Deliver QR code for Table ${table.number}',
             ),
@@ -1101,8 +1103,8 @@ class _PrintableQrCard extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: table.qrActive
-                  ? AppColors.brandCharcoal
-                  : AppColors.deepOrange,
+                  ? OwnerColors.background
+                  : OwnerColors.accent,
               fontWeight: FontWeight.w800,
               fontSize: 15,
             ),
@@ -1111,7 +1113,7 @@ class _PrintableQrCard extends StatelessWidget {
           const Text(
             'Point your phone camera at the code to begin.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.brandWarmGray, fontSize: 12),
+            style: TextStyle(color: OwnerColors.mutedText, fontSize: 12),
           ),
         ],
       ),
@@ -1136,7 +1138,7 @@ class _OwnerEmptyState extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 52, color: AppColors.ember),
+        Icon(icon, size: 52, color: OwnerColors.primary),
         const SizedBox(height: 12),
         Text(title, style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 6),

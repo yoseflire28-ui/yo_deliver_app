@@ -277,121 +277,140 @@ class _OwnerLoginScreenState extends State<OwnerLoginScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('YO Deliver')),
-    body: SafeArea(
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 430),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const CircleAvatar(
-                    radius: 42,
-                    backgroundColor: AppColors.ember,
-                    child: Icon(
-                      Icons.storefront_rounded,
-                      size: 42,
-                      color: AppColors.brandWhite,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  Text(
-                    'Restaurant Owner',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Sign in to manage your restaurant.',
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 26),
-                  TextFormField(
-                    controller: _phone,
-                    keyboardType: TextInputType.phone,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    maxLength: 9,
-                    decoration: const InputDecoration(
-                      labelText: 'Phone number',
-                      prefixText: '+251 ',
-                      prefixIcon: Icon(Icons.phone_outlined),
-                    ),
-                    validator: (value) =>
-                        RegExp(r'^[79]\d{8}$').hasMatch(value?.trim() ?? '')
-                        ? null
-                        : 'Enter a valid 9-digit Ethiopian mobile number.',
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _password,
-                    obscureText: !_showPassword,
-                    decoration: InputDecoration(
-                      labelText: 'Password',
-                      prefixIcon: const Icon(Icons.lock_outline_rounded),
-                      suffixIcon: IconButton(
-                        tooltip: _showPassword
-                            ? 'Hide password'
-                            : 'Show password',
-                        onPressed: () =>
-                            setState(() => _showPassword = !_showPassword),
-                        icon: Icon(
-                          _showPassword
-                              ? Icons.visibility_off
-                              : Icons.visibility,
-                        ),
+  Widget build(BuildContext context) => Theme(
+    data: AppTheme.owner,
+    child: Scaffold(
+      appBar: AppBar(title: const Text('YO Deliver')),
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 430),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const CircleAvatar(
+                      radius: 42,
+                      backgroundColor: OwnerColors.primary,
+                      child: Icon(
+                        Icons.storefront_rounded,
+                        size: 42,
+                        color: OwnerColors.background,
                       ),
                     ),
-                    validator: (value) => value == null || value.isEmpty
-                        ? 'Enter a demo password.'
-                        : null,
-                  ),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _rememberMe,
-                    onChanged: (value) =>
-                        setState(() => _rememberMe = value ?? false),
-                    title: const Text('Remember me'),
-                    controlAffinity: ListTileControlAffinity.leading,
-                  ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () =>
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Password recovery is a frontend demo only.',
+                    const SizedBox(height: 18),
+                    Text(
+                      'Restaurant Owner',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Sign in to manage your restaurant.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 26),
+                    TextFormField(
+                      controller: _phone,
+                      keyboardType: TextInputType.phone,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      maxLength: 9,
+                      decoration: const InputDecoration(
+                        labelText: 'Phone number',
+                        prefixText: '+251 ',
+                        prefixIcon: Icon(Icons.phone_outlined),
+                      ),
+                      validator: (value) =>
+                          RegExp(r'^[79]\d{8}$').hasMatch(value?.trim() ?? '')
+                          ? null
+                          : 'Enter a valid 9-digit Ethiopian mobile number.',
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _password,
+                      obscureText: !_showPassword,
+                      decoration: InputDecoration(
+                        labelText: 'Password',
+                        prefixIcon: const Icon(Icons.lock_outline_rounded),
+                        suffixIcon: IconButton(
+                          tooltip: _showPassword
+                              ? 'Hide password'
+                              : 'Show password',
+                          onPressed: () =>
+                              setState(() => _showPassword = !_showPassword),
+                          icon: Icon(
+                            _showPassword
+                                ? Icons.visibility_off
+                                : Icons.visibility,
+                          ),
+                        ),
+                      ),
+                      validator: (value) => value == null || value.isEmpty
+                          ? 'Enter your password.'
+                          : null,
+                    ),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      value: _rememberMe,
+                      onChanged: (value) =>
+                          setState(() => _rememberMe = value ?? false),
+                      title: const Text('Remember me'),
+                      controlAffinity: ListTileControlAffinity.leading,
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () =>
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Password recovery is a frontend demo only.',
+                                ),
                               ),
                             ),
-                          ),
-                      child: const Text('Forgot password?'),
+                        child: const Text('Forgot password?'),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  FilledButton(
-                    onPressed: _loading ? null : _login,
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(52),
+                    const SizedBox(height: 10),
+                    DecoratedBox(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            OwnerColors.buttonGradientStart,
+                            OwnerColors.buttonGradientEnd,
+                          ],
+                        ),
+                        borderRadius: BorderRadius.all(Radius.circular(20)),
+                      ),
+                      child: FilledButton(
+                        onPressed: _loading ? null : _login,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          foregroundColor: OwnerColors.background,
+                          shadowColor: Colors.transparent,
+                          minimumSize: const Size.fromHeight(52),
+                        ),
+                        child: _loading
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text('Login'),
+                      ),
                     ),
-                    child: _loading
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text('Login'),
-                  ),
-                  const SizedBox(height: 16),
-                  const _OwnerDemoNotice(
-                    message:
-                        'Demo sign-in: any valid Ethiopian phone number and a non-empty password continue locally. Credentials are not checked or saved.',
-                  ),
-                ],
+                    const SizedBox(height: 16),
+                    const _OwnerDemoNotice(
+                      message:
+                          'Sign in with the phone number and password assigned to your restaurant owner account.',
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -403,15 +422,37 @@ class _OwnerLoginScreenState extends State<OwnerLoginScreen> {
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
-    await Future<void>.delayed(const Duration(milliseconds: 350));
-    if (!mounted) return;
-    _phone.clear();
-    _password.clear();
-    OwnerSettingsService.instance.startDemoSession();
-    Navigator.of(context).pushAndRemoveUntil<void>(
-      AppRoutes.feature(const OwnerMainShell()),
-      (_) => false,
-    );
+    try {
+      final user = await AuthApiService.instance.login(
+        phone: '+251${_phone.text}',
+        password: _password.text,
+        role: 'restaurant_owner',
+      );
+      OwnerSettingsService.instance.startAuthenticatedSession(
+        fullName: user.fullName,
+        phone: user.phone,
+        email: user.email,
+      );
+      if (!mounted) return;
+      _phone.clear();
+      _password.clear();
+      Navigator.of(context).pushAndRemoveUntil<void>(
+        AppRoutes.feature(const OwnerMainShell()),
+        (_) => false,
+      );
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.message)));
+    } on FormatException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Owner sign-in returned invalid data.')),
+      );
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 }
 
@@ -431,49 +472,52 @@ class _OwnerMainShellState extends State<OwnerMainShell> {
   }
 
   @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-    animation: OwnerSettingsService.instance,
-    builder: (context, _) {
-      if (!OwnerSettingsService.instance.ownerSessionActive) {
-        return const OwnerLoginScreen();
-      }
-      final pages = <Widget>[
-        const OwnerDashboardScreen(),
-        const OwnerOrdersScreen(),
-        const OwnerFoodScreen(),
-        const OwnerReportsScreen(),
-        const OwnerMoreScreen(),
-      ];
-      return Scaffold(
-        body: IndexedStack(index: _index, children: pages),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (index) => setState(() => _index = index),
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              label: 'Home',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.receipt_long_outlined),
-              label: 'Orders',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.restaurant_menu_rounded),
-              label: 'Menu',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.bar_chart_rounded),
-              label: 'Reports',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.more_horiz_rounded),
-              label: 'More',
-            ),
-          ],
-        ),
-      );
-    },
+  Widget build(BuildContext context) => Theme(
+    data: AppTheme.owner,
+    child: AnimatedBuilder(
+      animation: OwnerSettingsService.instance,
+      builder: (context, _) {
+        if (!OwnerSettingsService.instance.ownerSessionActive) {
+          return const OwnerLoginScreen();
+        }
+        final pages = <Widget>[
+          const OwnerDashboardScreen(),
+          const OwnerOrdersScreen(),
+          const OwnerFoodScreen(),
+          const OwnerReportsScreen(),
+          const OwnerMoreScreen(),
+        ];
+        return Scaffold(
+          body: IndexedStack(index: _index, children: pages),
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _index,
+            onDestinationSelected: (index) => setState(() => _index = index),
+            destinations: const [
+              NavigationDestination(
+                icon: Icon(Icons.home_outlined),
+                label: 'Home',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.receipt_long_outlined),
+                label: 'Orders',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.restaurant_menu_rounded),
+                label: 'Menu',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.bar_chart_rounded),
+                label: 'Reports',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.more_horiz_rounded),
+                label: 'More',
+              ),
+            ],
+          ),
+        );
+      },
+    ),
   );
 }
 
@@ -585,10 +629,10 @@ class OwnerDashboardScreen extends StatelessWidget {
               Card(
                 child: ListTile(
                   leading: const CircleAvatar(
-                    backgroundColor: AppColors.brandWarmCream,
+                    backgroundColor: OwnerColors.unselectedChip,
                     child: Icon(
                       Icons.restaurant_rounded,
-                      color: AppColors.ember,
+                      color: OwnerColors.primary,
                     ),
                   ),
                   title: Text(food.$1),
@@ -600,7 +644,7 @@ class OwnerDashboardScreen extends StatelessWidget {
               height: 150,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.cardSurface,
+                color: OwnerColors.cardSurface,
                 borderRadius: BorderRadius.circular(18),
               ),
               child: const Column(
@@ -640,7 +684,7 @@ class _OwnerStatCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: AppColors.ember),
+            Icon(icon, color: OwnerColors.primary),
             const SizedBox(height: 10),
             Text(value, style: Theme.of(context).textTheme.titleLarge),
             Text(title, style: Theme.of(context).textTheme.bodySmall),
@@ -667,7 +711,7 @@ class _OwnerMiniSalesChart extends StatelessWidget {
               alignment: Alignment.bottomCenter,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: AppColors.ember,
+                  color: OwnerColors.primary,
                   borderRadius: BorderRadius.circular(5),
                 ),
               ),
@@ -914,7 +958,7 @@ class OwnerIncomingOrdersScreen extends StatelessWidget {
                               children: [
                                 const Icon(
                                   Icons.notifications_active_rounded,
-                                  color: AppColors.ember,
+                                  color: OwnerColors.primary,
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
@@ -1101,7 +1145,7 @@ class OwnerOrderProgressScreen extends StatelessWidget {
                   status.index <= order.status.index
                       ? Icons.check_circle_rounded
                       : Icons.radio_button_unchecked_rounded,
-                  color: status == order.status ? AppColors.ember : null,
+                  color: status == order.status ? OwnerColors.primary : null,
                 ),
                 title: Text(status.label),
                 trailing: next.contains(status)
@@ -1186,8 +1230,8 @@ class _OwnerStatusBadge extends StatelessWidget {
         ? const Color(0xFF2E9D68)
         : status == OwnerOrderStatus.rejected ||
               status == OwnerOrderStatus.cancelled
-        ? AppColors.brandDeepChiliRed
-        : AppColors.ember;
+        ? OwnerColors.accent
+        : OwnerColors.primary;
     return Chip(
       label: Text(status.label),
       backgroundColor: color.withValues(alpha: 0.14),

@@ -271,12 +271,12 @@ class _OwnerRestaurantProfileScreenState
           Row(
             children: [
               CircleAvatar(
-                backgroundColor: AppColors.ember,
+                backgroundColor: OwnerColors.primary,
                 child: Icon(
                   _logoStyle == 'green'
                       ? Icons.eco_rounded
                       : Icons.restaurant_rounded,
-                  color: AppColors.brandWhite,
+                  color: OwnerColors.background,
                 ),
               ),
               const SizedBox(width: 12),
@@ -350,7 +350,10 @@ class _OwnerRestaurantProfileScreenState
           const SizedBox(height: 14),
           const ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.location_on_outlined, color: AppColors.ember),
+            leading: Icon(
+              Icons.location_on_outlined,
+              color: OwnerColors.primary,
+            ),
             title: Text('Supported delivery city'),
             subtitle: Text('Hossana'),
           ),
@@ -531,7 +534,7 @@ class _OwnerOpeningHoursScreenState extends State<OwnerOpeningHoursScreen> {
                             : '${day.opensAt.format(context)} – ${day.closesAt.format(context)}',
                       ),
                       value: !day.closed,
-                      activeThumbColor: AppColors.ember,
+                      activeThumbColor: OwnerColors.primary,
                       onChanged: (open) => _updateDay(day, closed: !open),
                     ),
                     if (!day.closed)
@@ -687,7 +690,7 @@ class OwnerRestaurantStatusScreen extends StatelessWidget {
               child: ListTile(
                 leading: const Icon(
                   Icons.storefront_rounded,
-                  color: AppColors.ember,
+                  color: OwnerColors.primary,
                 ),
                 title: Text(operations.status.label),
                 subtitle: Text(
@@ -713,7 +716,9 @@ class OwnerRestaurantStatusScreen extends StatelessWidget {
                         : status == RestaurantAvailability.closed
                         ? Icons.store_mall_directory_outlined
                         : Icons.pause_circle_outline_rounded,
-                    color: status == operations.status ? AppColors.ember : null,
+                    color: status == operations.status
+                        ? OwnerColors.primary
+                        : null,
                   ),
                   title: Text(status.label),
                   subtitle: Text(
@@ -722,7 +727,10 @@ class OwnerRestaurantStatusScreen extends StatelessWidget {
                         : 'Stop customers from placing new orders',
                   ),
                   trailing: operations.status == status
-                      ? const Icon(Icons.check_rounded, color: AppColors.ember)
+                      ? const Icon(
+                          Icons.check_rounded,
+                          color: OwnerColors.primary,
+                        )
                       : const Icon(Icons.chevron_right_rounded),
                   onTap: status == operations.status
                       ? null
