@@ -12,9 +12,7 @@ class TelebirrPaymentScreen extends StatefulWidget {
 }
 
 class _TelebirrPaymentScreenState extends State<TelebirrPaymentScreen> {
-  final _phoneCtrl = TextEditingController(text: '+251 912 345 678');
-  final _checkout = CheckoutService.instance;
-  bool _processing = false;
+  final _phoneCtrl = TextEditingController();
 
   @override
   void dispose() {
@@ -22,16 +20,8 @@ class _TelebirrPaymentScreenState extends State<TelebirrPaymentScreen> {
     super.dispose();
   }
 
-  Future<void> _pay() async {
-    final phone = _phoneCtrl.text.trim();
-    if (phone.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter your Telebirr phone number.')));
-      return;
-    }
-    _checkout.setTelebirrPhone(phone);
-    _checkout.setPaymentStatus(PaymentStatus.processing);
-    // Navigate to processing screen
-    Navigator.push(context, AppRoutes.feature(const PaymentProcessingScreen()));
+  void _pay() {
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Telebirr is not configured. No payment was attempted or charged.')));
   }
 
   @override
@@ -44,7 +34,10 @@ class _TelebirrPaymentScreenState extends State<TelebirrPaymentScreen> {
         backgroundColor: AppColors.background,
         elevation: 0,
         leading: BackButton(onPressed: () => Navigator.pop(context)),
-        title: Text('Telebirr Payment', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: AppColors.primaryText)),
+        title: Text(
+          'Telebirr Payment',
+          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: AppColors.primaryText),
+        ),
         centerTitle: true,
       ),
       body: ListView(
@@ -53,10 +46,7 @@ class _TelebirrPaymentScreenState extends State<TelebirrPaymentScreen> {
           // Telebirr brand card
           Container(
             padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1B5E20),
-              borderRadius: BorderRadius.circular(20),
-            ),
+            decoration: BoxDecoration(color: const Color(0xFF1B5E20), borderRadius: BorderRadius.circular(20)),
             child: Column(
               children: [
                 Row(
@@ -68,11 +58,17 @@ class _TelebirrPaymentScreenState extends State<TelebirrPaymentScreen> {
                       child: Icon(Icons.phone_android_rounded, color: AppColors.primaryTextColor, size: 28),
                     ),
                     const SizedBox(width: 12),
-                    Text('Telebirr', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.primaryTextColor)),
+                    Text(
+                      'Telebirr',
+                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.primaryTextColor),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 14),
-                Text('${cart.total} ETB', style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: AppColors.primaryTextColor)),
+                Text(
+                  '${cart.total} ETB',
+                  style: TextStyle(fontSize: 32, fontWeight: FontWeight.w900, color: AppColors.primaryTextColor),
+                ),
                 const SizedBox(height: 4),
                 const Text('Mobile Money Payment', style: TextStyle(fontSize: 12, color: Colors.white70)),
               ],
@@ -80,20 +76,21 @@ class _TelebirrPaymentScreenState extends State<TelebirrPaymentScreen> {
           ),
           const SizedBox(height: 20),
           // Phone input
-          Text('Telebirr Phone Number', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.secondaryText)),
+          Text(
+            'Telebirr Phone Number',
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.secondaryText),
+          ),
           const SizedBox(height: 8),
           TextField(
             controller: _phoneCtrl,
             keyboardType: TextInputType.phone,
-            decoration: yoInput('Phone number', hint: '+251 9XX XXX XXX').copyWith(
+            decoration: yoInput('Phone number', hint: '9XX XXX XXX').copyWith(
               prefixIcon: const Icon(Icons.phone_android_rounded, color: AppColors.ember),
+              prefixText: '+251 ',
             ),
           ),
           const SizedBox(height: 8),
-          Text(
-            'You will receive an OTP or push notification from Telebirr to confirm payment.',
-            style: TextStyle(fontSize: 11, color: AppColors.secondaryText, height: 1.4),
-          ),
+          Text('Telebirr is not configured. No payment will be attempted.', style: TextStyle(fontSize: 11, color: AppColors.secondaryText, height: 1.4)),
           const SizedBox(height: 20),
           // Safety note
           Container(
@@ -109,10 +106,7 @@ class _TelebirrPaymentScreenState extends State<TelebirrPaymentScreen> {
                 Icon(Icons.info_outline_rounded, size: 18, color: AppColors.ember),
                 SizedBox(width: 10),
                 Expanded(
-                  child: Text(
-                    'Telebirr will send a secure push notification to your phone to authorize payment.',
-                    style: TextStyle(fontSize: 11, color: AppColors.secondaryText, height: 1.4),
-                  ),
+                  child: Text('No payment will be requested or charged until a real Telebirr integration is configured.', style: TextStyle(fontSize: 11, color: AppColors.secondaryText, height: 1.4)),
                 ),
               ],
             ),
@@ -125,10 +119,7 @@ class _TelebirrPaymentScreenState extends State<TelebirrPaymentScreen> {
           color: AppColors.cardSurface,
           boxShadow: [BoxShadow(color: AppColors.primaryText.withOpacity(0.08), blurRadius: 16, offset: const Offset(0, -4))],
         ),
-        child: PrimaryButton(
-          label: 'Pay with Telebirr',
-          onPressed: _processing ? null : _pay,
-        ),
+        child: PrimaryButton(label: 'Pay with Telebirr', onPressed: _pay),
       ),
     );
   }
@@ -145,8 +136,7 @@ class PaymentProcessingScreen extends StatefulWidget {
   State<PaymentProcessingScreen> createState() => _PaymentProcessingScreenState();
 }
 
-class _PaymentProcessingScreenState extends State<PaymentProcessingScreen>
-    with SingleTickerProviderStateMixin {
+class _PaymentProcessingScreenState extends State<PaymentProcessingScreen> with SingleTickerProviderStateMixin {
   late final AnimationController _rotCtrl;
   String _paymentRef = '';
 
@@ -180,7 +170,7 @@ class _PaymentProcessingScreenState extends State<PaymentProcessingScreen>
     if (status == PaymentStatus.success) {
       Navigator.pushReplacement(context, AppRoutes.feature(OrderReviewScreen(paymentRef: _paymentRef)));
     } else if (status == PaymentStatus.failed) {
-      Navigator.pushReplacement(context, AppRoutes.feature(const PaymentFailedScreen(reason: 'Payment was declined. Please check your Telebirr balance and try again.')));
+      Navigator.pushReplacement(context, AppRoutes.feature(const PaymentFailedScreen(reason: 'Telebirr is not configured. No payment was attempted or charged.')));
     } else {
       Navigator.pushReplacement(context, AppRoutes.feature(const PaymentFailedScreen(reason: 'Payment was cancelled. No amount was charged.')));
     }
@@ -202,16 +192,11 @@ class _PaymentProcessingScreenState extends State<PaymentProcessingScreen>
               height: 120,
               child: AnimatedBuilder(
                 animation: _rotCtrl,
-                builder: (_, child) => Transform.rotate(
-                  angle: _rotCtrl.value * 2 * 3.14159,
-                  child: child,
-                ),
+                builder: (_, child) => Transform.rotate(angle: _rotCtrl.value * 2 * 3.14159, child: child),
                 child: Container(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: SweepGradient(
-                      colors: [AppColors.ember, AppColors.ember.withOpacity(0.1)],
-                    ),
+                    gradient: SweepGradient(colors: [AppColors.ember, AppColors.ember.withOpacity(0.1)]),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(4),
@@ -224,13 +209,22 @@ class _PaymentProcessingScreenState extends State<PaymentProcessingScreen>
               ),
             ),
             const SizedBox(height: 28),
-            Text('Processing Payment', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.primaryText)),
+            Text(
+              'Processing Payment',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.primaryText),
+            ),
             const SizedBox(height: 10),
-            Text('${cart.total} ETB', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: AppColors.ember)),
+            Text(
+              '${cart.total} ETB',
+              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: AppColors.ember),
+            ),
             const SizedBox(height: 10),
             Text('Please do not close the app...', style: TextStyle(fontSize: 13, color: AppColors.secondaryText)),
             const SizedBox(height: 20),
-            Text('Ref: $_paymentRef', style: TextStyle(fontSize: 11, color: AppColors.secondaryText, fontFamily: 'monospace')),
+            Text(
+              'Ref: $_paymentRef',
+              style: TextStyle(fontSize: 11, color: AppColors.secondaryText, fontFamily: 'monospace'),
+            ),
           ],
         ),
       ),
@@ -259,14 +253,14 @@ class PaymentFailedScreen extends StatelessWidget {
               Container(
                 width: 100,
                 height: 100,
-                decoration: BoxDecoration(
-                  color: AppColors.deepOrange.withOpacity(0.1),
-                  shape: BoxShape.circle,
-                ),
+                decoration: BoxDecoration(color: AppColors.deepOrange.withOpacity(0.1), shape: BoxShape.circle),
                 child: const Icon(Icons.error_rounded, size: 56, color: AppColors.deepOrange),
               ),
               const SizedBox(height: 20),
-              Text('Payment Failed', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.primaryText)),
+              Text(
+                'Payment Failed',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.primaryText),
+              ),
               const SizedBox(height: 12),
               Text(
                 reason,
@@ -274,10 +268,7 @@ class PaymentFailedScreen extends StatelessWidget {
                 style: TextStyle(fontSize: 14, color: AppColors.secondaryText, height: 1.5),
               ),
               const SizedBox(height: 32),
-              PrimaryButton(
-                label: 'Try Again',
-                onPressed: () => Navigator.pop(context),
-              ),
+              PrimaryButton(label: 'Try Again', onPressed: () => Navigator.pop(context)),
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: () {
@@ -298,7 +289,10 @@ class PaymentFailedScreen extends StatelessWidget {
               const SizedBox(height: 12),
               TextButton(
                 onPressed: () => _selectMainTabFromInnerFlow(context, 0),
-                child: Text('Back to Home', style: TextStyle(color: AppColors.secondaryText, fontWeight: FontWeight.w700)),
+                child: Text(
+                  'Back to Home',
+                  style: TextStyle(color: AppColors.secondaryText, fontWeight: FontWeight.w700),
+                ),
               ),
             ],
           ),

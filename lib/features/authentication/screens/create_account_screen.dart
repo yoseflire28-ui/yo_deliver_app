@@ -23,9 +23,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
         _password.text.isEmpty ||
         _confirm.text.isEmpty) {
       setState(() => _error = 'Please complete all required fields.');
-    } else if (!RegExp(
-      r'^\+251\s?9\d{8}$',
-    ).hasMatch(_phone.text.replaceAll(' ', ''))) {
+    } else if (!isValidEthiopianPhone(_phone.text)) {
       setState(() => _error = 'Enter a valid Ethiopian phone number.');
     } else if (_password.text.length < 8) {
       setState(() => _error = 'Password must be at least 8 characters.');
@@ -105,7 +103,10 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
               TextField(
                 controller: _phone,
                 keyboardType: TextInputType.phone,
-                decoration: yoInput('Phone number', hint: '+251 9XX XXX XXX'),
+                decoration: yoInput(
+                  'Phone number',
+                  hint: '9XX XXX XXX',
+                ).copyWith(prefixText: '+251 '),
               ),
               const SizedBox(height: 12),
               TextField(

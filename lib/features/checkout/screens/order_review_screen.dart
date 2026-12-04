@@ -21,7 +21,10 @@ class OrderReviewScreen extends StatelessWidget {
         backgroundColor: AppColors.background,
         elevation: 0,
         leading: BackButton(onPressed: () => Navigator.pop(context)),
-        title: Text('Review Order', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: AppColors.primaryText)),
+        title: Text(
+          'Review Order',
+          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18, color: AppColors.primaryText),
+        ),
         centerTitle: true,
       ),
       body: ListView(
@@ -42,7 +45,10 @@ class OrderReviewScreen extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Final Order Summary', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.primaryTextColor)),
+                    Text(
+                      'Final Order Summary',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.primaryTextColor),
+                    ),
                     Text('${cart.itemCount} items · ${orderType.title}', style: const TextStyle(fontSize: 12, color: AppColors.lightText)),
                   ],
                 ),
@@ -60,7 +66,10 @@ class OrderReviewScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(cart.restaurant!.name, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: AppColors.primaryText)),
+                        Text(
+                          cart.restaurant!.name,
+                          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: AppColors.primaryText),
+                        ),
                         Text(cart.restaurant!.cuisine, style: TextStyle(fontSize: 12, color: AppColors.secondaryText)),
                       ],
                     ),
@@ -68,7 +77,10 @@ class OrderReviewScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(color: AppColors.ember.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
-                    child: Text(orderType.title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.ember)),
+                    child: Text(
+                      orderType.title,
+                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.ember),
+                    ),
                   ),
                 ],
               ),
@@ -84,9 +96,7 @@ class OrderReviewScreen extends StatelessWidget {
           _CheckoutSectionCard(
             title: 'Items Ordered',
             icon: Icons.shopping_bag_rounded,
-            child: Column(
-              children: cart.items.map((item) => _OrderReviewItemRow(item: item)).toList(),
-            ),
+            child: Column(children: cart.items.map((item) => _OrderReviewItemRow(item: item)).toList()),
           ),
           // Payment method
           _CheckoutSectionCard(
@@ -94,10 +104,16 @@ class OrderReviewScreen extends StatelessWidget {
             icon: checkout.paymentMethod.icon,
             child: Row(
               children: [
-                Text(checkout.paymentMethod.label, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: AppColors.primaryText)),
+                Text(
+                  checkout.paymentMethod.label,
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: AppColors.primaryText),
+                ),
                 if (paymentRef != null) ...[
                   const Spacer(),
-                  Text('Ref: $paymentRef', style: TextStyle(fontSize: 11, color: AppColors.secondaryText, fontFamily: 'monospace')),
+                  Text(
+                    'Ref: $paymentRef',
+                    style: TextStyle(fontSize: 11, color: AppColors.secondaryText, fontFamily: 'monospace'),
+                  ),
                 ],
               ],
             ),
@@ -109,15 +125,9 @@ class OrderReviewScreen extends StatelessWidget {
             child: Column(
               children: [
                 _PriceRow(label: 'Subtotal', value: '${cart.subtotal} ETB'),
-                if (isDelivery)
-                  _PriceRow(
-                    label: 'Delivery Fee',
-                    value: cart.deliveryFee == 0 ? 'FREE' : '${cart.deliveryFee} ETB',
-                    isFree: cart.deliveryFee == 0 && cart.freeDelivery,
-                  ),
+                if (isDelivery) _PriceRow(label: 'Delivery Fee', value: cart.deliveryFee == 0 ? 'FREE' : '${cart.deliveryFee} ETB', isFree: cart.deliveryFee == 0 && cart.freeDelivery),
                 _PriceRow(label: 'Service Fee', value: '${cart.serviceFee} ETB'),
-                if (cart.couponDiscount > 0)
-                  _PriceRow(label: 'Coupon Discount', value: '-${cart.couponDiscount} ETB', isDiscount: true),
+                if (cart.couponDiscount > 0) _PriceRow(label: 'Coupon Discount', value: '-${cart.couponDiscount} ETB', isDiscount: true),
                 const Divider(height: 20),
                 _PriceRow(label: 'Grand Total', value: '${cart.total} ETB', isTotal: true),
               ],
@@ -144,18 +154,22 @@ class OrderReviewScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Total', style: TextStyle(fontSize: 11, color: AppColors.secondaryText, fontWeight: FontWeight.w600)),
-                Text('${cart.total} ETB', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.ember)),
+                Text(
+                  'Total',
+                  style: TextStyle(fontSize: 11, color: AppColors.secondaryText, fontWeight: FontWeight.w600),
+                ),
+                Text(
+                  '${cart.total} ETB',
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.ember),
+                ),
               ],
             ),
             const SizedBox(width: 16),
             Expanded(
               child: PrimaryButton(
                 label: 'Place Order',
-                onPressed: () => Navigator.push(
-                  context,
-                  AppRoutes.feature(PlaceOrderScreen(paymentRef: paymentRef ?? MockPaymentService.instance.generateRef())),
-                ),
+                onPressed: () =>
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Order placement is unavailable until the Customer orders API is configured. No order was placed.'))),
               ),
             ),
           ],
@@ -181,7 +195,10 @@ class _OrderReviewItemRow extends StatelessWidget {
             height: 40,
             decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(10)),
             child: Center(
-              child: Text('×${item.quantity}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: AppColors.ember)),
+              child: Text(
+                '×${item.quantity}',
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: AppColors.ember),
+              ),
             ),
           ),
           const SizedBox(width: 10),
@@ -189,18 +206,20 @@ class _OrderReviewItemRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(item.food.name, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primaryText)),
-                if (item.size != 'Regular')
-                  Text(item.size, style: TextStyle(fontSize: 11, color: AppColors.secondaryText)),
+                Text(
+                  item.food.name,
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.primaryText),
+                ),
+                if (item.size != 'Regular') Text(item.size, style: TextStyle(fontSize: 11, color: AppColors.secondaryText)),
                 if (item.extraInjera || item.extraSauce || item.extraCheese)
-                  Text(
-                    [if (item.extraInjera) '+Injera', if (item.extraSauce) '+Sauce', if (item.extraCheese) '+Cheese'].join(', '),
-                    style: TextStyle(fontSize: 10, color: AppColors.secondaryText),
-                  ),
+                  Text([if (item.extraInjera) '+Injera', if (item.extraSauce) '+Sauce', if (item.extraCheese) '+Cheese'].join(', '), style: TextStyle(fontSize: 10, color: AppColors.secondaryText)),
               ],
             ),
           ),
-          Text('${item.lineTotal} ETB', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: AppColors.primaryText)),
+          Text(
+            '${item.lineTotal} ETB',
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: AppColors.primaryText),
+          ),
         ],
       ),
     );
@@ -250,7 +269,9 @@ class _PlaceOrderScreenState extends State<PlaceOrderScreen> with SingleTickerPr
 
     await Future<void>.delayed(const Duration(milliseconds: 700));
     if (!mounted) return;
-    setState(() { _statusMsg = 'Confirming with restaurant...'; });
+    setState(() {
+      _statusMsg = 'Confirming with restaurant...';
+    });
 
     try {
       final order = await checkout.placeOrder(
@@ -278,40 +299,27 @@ class _PlaceOrderScreenState extends State<PlaceOrderScreen> with SingleTickerPr
           restaurantName: trackedOrder.restaurant.name,
         );
       } on Exception catch (error, stackTrace) {
-        FlutterError.reportError(
-          FlutterErrorDetails(
-            exception: error,
-            stack: stackTrace,
-            library: 'notifications',
-            context: ErrorDescription('while saving an order notification'),
-          ),
-        );
+        FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stackTrace, library: 'notifications', context: ErrorDescription('while saving an order notification')));
       }
       if (trackedOrder.paymentMethod == PaymentMethod.telebirr) {
         try {
           await NotificationsService.instance.addNotification(
             category: NotificationCategory.payments,
             title: 'Payment successful',
-            message:
-                'Your Telebirr payment for order ${trackedOrder.orderNumber} was confirmed.',
+            message: 'Your Telebirr payment for order ${trackedOrder.orderNumber} was confirmed.',
             relatedOrderId: trackedOrder.id,
             relatedOrderNumber: trackedOrder.orderNumber,
             restaurantName: trackedOrder.restaurant.name,
           );
         } on Exception catch (error, stackTrace) {
-          FlutterError.reportError(
-            FlutterErrorDetails(
-              exception: error,
-              stack: stackTrace,
-              library: 'notifications',
-              context: ErrorDescription('while saving a payment notification'),
-            ),
-          );
+          FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stackTrace, library: 'notifications', context: ErrorDescription('while saving a payment notification')));
         }
       }
 
       if (!mounted) return;
-      setState(() { _statusMsg = 'Order placed! Redirecting...'; });
+      setState(() {
+        _statusMsg = 'Order placed! Redirecting...';
+      });
       await Future<void>.delayed(const Duration(milliseconds: 400));
 
       // Clear cart
@@ -348,17 +356,16 @@ class _PlaceOrderScreenState extends State<PlaceOrderScreen> with SingleTickerPr
               ),
             ),
             const SizedBox(height: 28),
-            Text('Placing Your Order', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.primaryText)),
+            Text(
+              'Placing Your Order',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.primaryText),
+            ),
             const SizedBox(height: 10),
             Text(_statusMsg, style: TextStyle(fontSize: 14, color: AppColors.secondaryText)),
             const SizedBox(height: 20),
             SizedBox(
               width: 180,
-              child: LinearProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(AppColors.ember),
-                backgroundColor: AppColors.background,
-                borderRadius: BorderRadius.all(Radius.circular(10)),
-              ),
+              child: LinearProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(AppColors.ember), backgroundColor: AppColors.background, borderRadius: BorderRadius.all(Radius.circular(10))),
             ),
           ],
         ),

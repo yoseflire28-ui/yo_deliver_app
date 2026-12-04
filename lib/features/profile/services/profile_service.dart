@@ -16,8 +16,7 @@ class ProfileService extends ChangeNotifier {
   static const String _keyEmail = 'yo_profile_email';
   static const String _keyPhone = 'yo_profile_phone';
   static const String _keyPhoto = 'yo_profile_photo';
-  static const String _keyNotificationSettings =
-      'yo_profile_notification_settings';
+  static const String _keyNotificationSettings = 'yo_profile_notification_settings';
 
   late UserProfile _profile;
   ThemeModePreference _themeMode = ThemeModePreference.light;
@@ -28,8 +27,6 @@ class ProfileService extends ChangeNotifier {
   final List<PhaseRestaurant> _favoriteRestaurants = [];
   final List<MenuFood> _favoriteFoods = [];
 
-  String? _pendingPhone;
-  String _generatedOtp = '4829';
   bool _isInitialized = false;
 
   // ── Getters ────────────────────────────────────────────────────────────────
@@ -38,11 +35,8 @@ class ProfileService extends ChangeNotifier {
   LanguagePreference get language => _language;
   NotificationSettings get notifications => _notifications;
   PrivacySettings get privacy => _privacy;
-  List<PhaseRestaurant> get favoriteRestaurants =>
-      List.unmodifiable(_favoriteRestaurants);
+  List<PhaseRestaurant> get favoriteRestaurants => List.unmodifiable(_favoriteRestaurants);
   List<MenuFood> get favoriteFoods => List.unmodifiable(_favoriteFoods);
-  String? get pendingPhone => _pendingPhone;
-  String get generatedOtp => _generatedOtp;
 
   ThemeMode get flutterThemeMode {
     switch (_themeMode) {
@@ -58,8 +52,7 @@ class ProfileService extends ChangeNotifier {
   bool get effectiveIsDark {
     if (_themeMode == ThemeModePreference.dark) return true;
     if (_themeMode == ThemeModePreference.light) return false;
-    final brightness =
-        WidgetsBinding.instance.platformDispatcher.platformBrightness;
+    final brightness = WidgetsBinding.instance.platformDispatcher.platformBrightness;
     return brightness == Brightness.dark;
   }
 
@@ -73,8 +66,7 @@ class ProfileService extends ChangeNotifier {
       name: 'Abel Tesfaye',
       phone: '+251 912 345 678',
       email: 'abel.tesfaye@example.com',
-      photoUrl:
-          'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&fit=crop&auto=format',
+      photoUrl: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&fit=crop&auto=format',
       memberSince: 'November 2026',
       totalOrders: 14,
     );
@@ -82,20 +74,16 @@ class ProfileService extends ChangeNotifier {
     _favoriteRestaurants.clear();
     if (_restaurants.isNotEmpty) {
       _favoriteRestaurants.add(_restaurants[0]); // Habesha Kitchen
-      if (_restaurants.length > 1)
-        _favoriteRestaurants.add(_restaurants[1]); // Buna Bet
-      if (_restaurants.length > 2)
-        _favoriteRestaurants.add(_restaurants[2]); // Fresh Grill
+      if (_restaurants.length > 1) _favoriteRestaurants.add(_restaurants[1]); // Buna Bet
+      if (_restaurants.length > 2) _favoriteRestaurants.add(_restaurants[2]); // Fresh Grill
     }
 
     _favoriteFoods.clear();
     if (_menuFoods.isNotEmpty) {
       _favoriteFoods.add(_menuFoods[0]); // Special Beyaynet
-      if (_menuFoods.length > 2)
-        _favoriteFoods.add(_menuFoods[2]); // Special Tibs
+      if (_menuFoods.length > 2) _favoriteFoods.add(_menuFoods[2]); // Special Tibs
       if (_menuFoods.length > 4) _favoriteFoods.add(_menuFoods[4]); // Kitfo
-      if (_menuFoods.length > 15)
-        _favoriteFoods.add(_menuFoods[15]); // Beef Burger
+      if (_menuFoods.length > 15) _favoriteFoods.add(_menuFoods[15]); // Beef Burger
     }
   }
 
@@ -106,45 +94,31 @@ class ProfileService extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       final savedTheme = prefs.getString(_keyThemeMode);
       if (savedTheme != null) {
-        _themeMode = ThemeModePreference.values.firstWhere(
-          (m) => m.name == savedTheme,
-          orElse: () => ThemeModePreference.light,
-        );
+        _themeMode = ThemeModePreference.values.firstWhere((m) => m.name == savedTheme, orElse: () => ThemeModePreference.light);
       }
 
       final savedLang = prefs.getString(_keyLanguage);
       if (savedLang != null) {
-        _language = LanguagePreference.values.firstWhere(
-          (l) => l.name == savedLang,
-          orElse: () => LanguagePreference.english,
-        );
+        _language = LanguagePreference.values.firstWhere((l) => l.name == savedLang, orElse: () => LanguagePreference.english);
       }
 
       final savedName = prefs.getString(_keyName);
       final savedEmail = prefs.getString(_keyEmail);
       final savedPhone = prefs.getString(_keyPhone);
       final savedPhoto = prefs.getString(_keyPhoto);
-      final savedNotificationSettings = prefs.getString(
-        _keyNotificationSettings,
-      );
+      final savedNotificationSettings = prefs.getString(_keyNotificationSettings);
 
       if (savedName != null) _profile.name = savedName;
       if (savedEmail != null) _profile.email = savedEmail;
       if (savedPhone != null) _profile.phone = savedPhone;
       if (savedPhoto != null) _profile.photoUrl = savedPhoto;
       if (savedNotificationSettings != null) {
-        _notifications = NotificationSettings.fromJson(
-          Map<String, dynamic>.from(
-            jsonDecode(savedNotificationSettings) as Map,
-          ),
-        );
+        _notifications = NotificationSettings.fromJson(Map<String, dynamic>.from(jsonDecode(savedNotificationSettings) as Map));
       }
 
       AppColors.setDarkMode(effectiveIsDark);
     } catch (error, stackTrace) {
-      debugPrint(
-        'Profile preferences could not be loaded: $error\n$stackTrace',
-      );
+      debugPrint('Profile preferences could not be loaded: $error\n$stackTrace');
       AppColors.setDarkMode(effectiveIsDark);
     } finally {
       _isInitialized = true;
@@ -153,12 +127,7 @@ class ProfileService extends ChangeNotifier {
   }
 
   // ── Profile Updates ────────────────────────────────────────────────────────
-  Future<void> updateProfile({
-    String? name,
-    String? email,
-    String? phone,
-    String? photoUrl,
-  }) async {
+  Future<void> updateProfile({String? name, String? email, String? phone, String? photoUrl}) async {
     if (name != null) _profile.name = name;
     if (email != null) _profile.email = email;
     if (phone != null) _profile.phone = phone;
@@ -225,68 +194,12 @@ class ProfileService extends ChangeNotifier {
     );
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _keyNotificationSettings,
-      jsonEncode(_notifications.toJson()),
-    );
+    await prefs.setString(_keyNotificationSettings, jsonEncode(_notifications.toJson()));
   }
 
-  void updatePrivacy({
-    bool? shareLocation,
-    String? profileVisibility,
-    bool? analyticsEnabled,
-    bool? marketingEmails,
-  }) {
-    _privacy = _privacy.copyWith(
-      shareLocation: shareLocation,
-      profileVisibility: profileVisibility,
-      analyticsEnabled: analyticsEnabled,
-      marketingEmails: marketingEmails,
-    );
+  void updatePrivacy({bool? shareLocation, String? profileVisibility, bool? analyticsEnabled, bool? marketingEmails}) {
+    _privacy = _privacy.copyWith(shareLocation: shareLocation, profileVisibility: profileVisibility, analyticsEnabled: analyticsEnabled, marketingEmails: marketingEmails);
     notifyListeners();
-  }
-
-  // ── Phone Verification Simulation ──────────────────────────────────────────
-  void requestPhoneVerification(String newPhone) {
-    _pendingPhone = newPhone;
-    _generatedOtp = (1000 + (DateTime.now().millisecond * 9) % 9000).toString();
-    notifyListeners();
-  }
-
-  /// Sets the pending phone and generates a mock OTP.
-  void setPendingPhone(String newPhone) {
-    _pendingPhone = newPhone;
-    final ms = DateTime.now().millisecondsSinceEpoch;
-    _generatedOtp = ((ms % 9000) + 1000).toString();
-    notifyListeners();
-  }
-
-  /// Confirms a phone change after OTP verification.
-  Future<void> confirmPhoneChange(String newPhone) async {
-    _profile.phone = newPhone;
-    _pendingPhone = null;
-    await updateProfile(phone: newPhone);
-    await NotificationsService.instance.addNotification(
-      category: NotificationCategory.account,
-      title: 'Account settings updated',
-      message: 'Your phone number has been verified and updated.',
-    );
-    notifyListeners();
-  }
-
-  bool verifyPhoneOtp(String enteredOtp) {
-    if (enteredOtp.trim() == _generatedOtp ||
-        enteredOtp.trim() == '4829' ||
-        enteredOtp.trim() == '1234') {
-      if (_pendingPhone != null) {
-        _profile.phone = _pendingPhone!;
-        _pendingPhone = null;
-        updateProfile(phone: _profile.phone);
-      }
-      notifyListeners();
-      return true;
-    }
-    return false;
   }
 
   // ── Favorites Management ───────────────────────────────────────────────────
@@ -295,9 +208,7 @@ class ProfileService extends ChangeNotifier {
   }
 
   void toggleFavoriteRestaurant(PhaseRestaurant restaurant) {
-    final idx = _favoriteRestaurants.indexWhere(
-      (r) => r.name == restaurant.name,
-    );
+    final idx = _favoriteRestaurants.indexWhere((r) => r.name == restaurant.name);
     if (idx != -1) {
       _favoriteRestaurants.removeAt(idx);
     } else {
@@ -332,7 +243,6 @@ class ProfileService extends ChangeNotifier {
 
   // ── Account Actions ────────────────────────────────────────────────────────
   void logout() {
-    _pendingPhone = null;
     notifyListeners();
   }
 

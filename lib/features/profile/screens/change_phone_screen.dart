@@ -14,7 +14,7 @@ class ChangePhoneScreen extends StatefulWidget {
 class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
   final _formKey = GlobalKey<FormState>();
   final _phoneCtrl = TextEditingController();
-  bool _loading = false;
+  String? _errorMsg;
 
   @override
   void dispose() {
@@ -22,18 +22,11 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
     super.dispose();
   }
 
-  Future<void> _sendCode() async {
+  void _sendCode() {
     if (!_formKey.currentState!.validate()) return;
-    setState(() { _loading = true; });
-    ProfileService.instance.setPendingPhone(_phoneCtrl.text.trim());
-    await Future.delayed(const Duration(seconds: 1));
-    setState(() { _loading = false; });
-    if (mounted) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const PhoneVerificationScreen()),
-      );
-    }
+    setState(() {
+      _errorMsg = 'Phone changes are unavailable until an SMS provider is configured.';
+    });
   }
 
   @override
@@ -73,10 +66,7 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          'Current Number',
-                          style: TextStyle(fontSize: 12, color: AppColors.secondaryText),
-                        ),
+                        Text('Current Number', style: TextStyle(fontSize: 12, color: AppColors.secondaryText)),
                         Text(
                           currentPhone,
                           style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: AppColors.primaryText),
@@ -105,27 +95,24 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                   decoration: InputDecoration(
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    hintText: '+251 9XX XXX XXX',
+                    hintText: '9XX XXX XXX',
+                    prefixText: '+251 ',
                     hintStyle: TextStyle(color: AppColors.secondaryText),
                     prefixIcon: Icon(Icons.phone_rounded, color: AppColors.ember),
                   ),
                   validator: (v) {
-                    if (v == null || v.trim().isEmpty) return 'Phone number is required';
-                    if (v.trim().length < 9) return 'Enter a valid phone number';
-                    return null;
+                    return isValidEthiopianPhone(v ?? '') ? null : 'Enter a valid Ethiopian phone number.';
                   },
                 ),
               ),
+              if (_errorMsg != null) ...[const SizedBox(height: 10), Text(_errorMsg!, style: const TextStyle(color: Colors.red))],
               const SizedBox(height: 10),
-              Text(
-                'A verification code will be sent to this number.',
-                style: TextStyle(fontSize: 13, color: AppColors.secondaryText),
-              ),
+              Text('A verification code will be sent to this number.', style: TextStyle(fontSize: 13, color: AppColors.secondaryText)),
               const SizedBox(height: 28),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _loading ? null : _sendCode,
+                  onPressed: _sendCode,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.ember,
                     foregroundColor: AppColors.pureWhite,
@@ -133,12 +120,7 @@ class _ChangePhoneScreenState extends State<ChangePhoneScreen> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     elevation: 0,
                   ),
-                  child: _loading
-                      ? const SizedBox(
-                          width: 24, height: 24,
-                          child: CircularProgressIndicator(color: AppColors.pureWhite, strokeWidth: 2.5),
-                        )
-                      : const Text('Send Verification Code', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                  child: const Text('Send Verification Code', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
                 ),
               ),
             ],

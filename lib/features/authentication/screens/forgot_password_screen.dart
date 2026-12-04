@@ -8,19 +8,14 @@ class ForgotPasswordScreen extends StatefulWidget {
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _phone = TextEditingController();
-  bool _loading = false;
+  String? _error;
 
-  Future<void> _submit() async {
-    if (_phone.text.isEmpty) return;
-    setState(() => _loading = true);
-    await Future<void>.delayed(const Duration(milliseconds: 700));
-    if (!mounted) return;
-    Navigator.push(
-      context,
-      AppRoutes.onboarding(
-        OtpScreen(phone: _phone.text, purpose: OtpPurpose.recovery),
-      ),
-    );
+  void _submit() {
+    setState(() {
+      _error = isValidEthiopianPhone(_phone.text)
+          ? 'Password recovery is unavailable until an SMS provider is configured.'
+          : 'Enter a valid Ethiopian phone number.';
+    });
   }
 
   @override
@@ -47,19 +42,32 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               const AuthHeader(
                 title: 'Forgot your password?',
                 subtitle:
-                    'We will send a verification code to your phone number',
+                    'Password recovery is unavailable until phone verification is configured.',
               ),
               const SizedBox(height: 32),
               TextField(
                 controller: _phone,
                 keyboardType: TextInputType.phone,
-                decoration: yoInput('Phone number', hint: '+251 9XX XXX XXX'),
+                decoration: yoInput(
+                  'Phone number',
+                  hint: '9XX XXX XXX',
+                ).copyWith(prefixText: '+251 '),
               ),
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  _error!,
+                  style: const TextStyle(
+                    color: AppColors.deepOrange,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
               const SizedBox(height: 24),
               PrimaryButton(
                 label: 'Send verification code',
                 onPressed: _submit,
-                loading: _loading,
               ),
               const Spacer(),
               Center(

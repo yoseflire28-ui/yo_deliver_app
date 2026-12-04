@@ -111,52 +111,13 @@ class CheckoutService extends ChangeNotifier {
     required int discount,
     required int total,
     String paymentRef = '',
-  }) async {
-    _isPlacingOrder = true;
-    notifyListeners();
-
-    // Simulate network delay
-    await Future<void>.delayed(const Duration(milliseconds: 1500));
-
-    final order = MockOrder(
-      orderNumber: _generateOrderNumber(),
-      placedAt: DateTime.now(),
-      restaurant: restaurant,
-      orderType: orderType,
-      paymentMethod: paymentMethod,
-      address: address,
-      tableNumber: tableNumber,
-      pickupTime: pickupTime,
-      items: List<CartItem>.from(items),
-      subtotal: subtotal,
-      deliveryFee: deliveryFee,
-      serviceFee: serviceFee,
-      discount: discount,
-      total: total,
-      paymentRef: paymentRef.isNotEmpty ? paymentRef : _generatePaymentRef(),
-    );
-
-    _lastOrder = order;
-    _isPlacingOrder = false;
-    notifyListeners();
-    return order;
-  }
-
-  String _generateOrderNumber() {
-    final now = DateTime.now();
-    final seq = (now.millisecondsSinceEpoch % 100000).toString().padLeft(5, '0');
-    return 'YO-${now.year}-$seq';
-  }
-
-  String _generatePaymentRef() {
-    final ts = DateTime.now().millisecondsSinceEpoch;
-    return 'REF${ts.toString().substring(ts.toString().length - 8)}';
+  }) {
+    throw const ApiException('Order placement is unavailable until the Customer orders API is configured. No order was placed.');
   }
 
   // ── Reset ──────────────────────────────────────────────────────────────────
   void reset() {
-    _selectedAddress = _addresses.isNotEmpty ? _addresses.firstWhere(
-      (a) => a.isDefault, orElse: () => _addresses.first) : null;
+    _selectedAddress = _addresses.isNotEmpty ? _addresses.firstWhere((a) => a.isDefault, orElse: () => _addresses.first) : null;
     _paymentMethod = PaymentMethod.cashOnDelivery;
     _paymentStatus = PaymentStatus.pending;
     _telebirrPhone = null;
@@ -173,10 +134,7 @@ class MockPaymentService {
   MockPaymentService._();
   static final MockPaymentService instance = MockPaymentService._();
 
-  Future<PaymentStatus> simulatePayment(PaymentMethod method, int amount) async {
-    await Future<void>.delayed(const Duration(seconds: 2));
-    return PaymentStatus.success;
-  }
+  Future<PaymentStatus> simulatePayment(PaymentMethod method, int amount) => Future.value(PaymentStatus.failed);
 
   String generateRef() {
     final ts = DateTime.now().millisecondsSinceEpoch;

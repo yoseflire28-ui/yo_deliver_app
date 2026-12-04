@@ -3,7 +3,7 @@ const { router: authRouter } = require('./routes/auth');
 const healthRouter = require('./routes/health');
 const ownerRouter = require('./routes/owner');
 const { createRestaurantRouter } = require('./routes/restaurants');
-const usersRouter = require('./routes/users');
+const { router: usersRouter } = require('./routes/users');
 
 const app = express();
 

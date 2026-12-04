@@ -2,6 +2,30 @@ import 'package:dio/dio.dart';
 
 import 'api_client.dart';
 
+String normalizeEthiopianPhone(String value) {
+  final compact = value.trim().replaceAll(RegExp(r'[\s()-]'), '');
+  final subscriber = compact.startsWith('+251')
+      ? compact.substring(4)
+      : compact.startsWith('251')
+      ? compact.substring(3)
+      : compact.startsWith('0')
+      ? compact.substring(1)
+      : compact;
+  if (!RegExp(r'^[79]\d{8}$').hasMatch(subscriber)) {
+    throw const FormatException('Enter a valid Ethiopian phone number.');
+  }
+  return '+251$subscriber';
+}
+
+bool isValidEthiopianPhone(String value) {
+  try {
+    normalizeEthiopianPhone(value);
+    return true;
+  } on FormatException {
+    return false;
+  }
+}
+
 class ApiException implements Exception {
   const ApiException(this.message);
 
@@ -89,7 +113,7 @@ class AuthApiService {
         'auth/register',
         data: {
           'fullName': fullName,
-          'phone': phone,
+          'phone': normalizeEthiopianPhone(phone),
           if (email != null && email.isNotEmpty) 'email': email,
           'password': password,
         },
@@ -108,7 +132,11 @@ class AuthApiService {
     try {
       final response = await _api.dio.post<dynamic>(
         role == 'restaurant_owner' ? 'owner/auth/login' : 'auth/login',
-        data: {'phone': phone, 'password': password, 'role': role},
+        data: {
+          'phone': normalizeEthiopianPhone(phone),
+          'password': password,
+          'role': role,
+        },
       );
       return await _parseAuthResponse(response.data, role: role);
     } on DioException catch (error) {

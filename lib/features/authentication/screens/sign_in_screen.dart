@@ -7,15 +7,13 @@ class SignInScreen extends StatefulWidget {
 }
 
 class _SignInScreenState extends State<SignInScreen> {
-  final _phone = TextEditingController(text: '+251 9');
+  final _phone = TextEditingController();
   final _password = TextEditingController();
   bool _obscure = true;
   bool _loading = false;
   String? _error;
 
-  bool get _validPhone => RegExp(
-    r'^\+251\s?9\d{8}$',
-  ).hasMatch(_phone.text.replaceAll(' ', '').replaceAll(RegExp(r'\(.*\)'), ''));
+  bool get _validPhone => isValidEthiopianPhone(_phone.text);
 
   Future<void> _submit() async {
     setState(() => _error = null);
@@ -88,7 +86,10 @@ class _SignInScreenState extends State<SignInScreen> {
               TextField(
                 controller: _phone,
                 keyboardType: TextInputType.phone,
-                decoration: yoInput('Phone number', hint: '+251 9XX XXX XXX'),
+                decoration: yoInput(
+                  'Phone number',
+                  hint: '9XX XXX XXX',
+                ).copyWith(prefixText: '+251 '),
               ),
               const SizedBox(height: 16),
               TextField(

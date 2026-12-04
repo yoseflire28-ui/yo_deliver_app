@@ -1,17 +1,21 @@
 const { z } = require('zod');
 
+function normalizePhone(value) {
+  const compact = value.trim().replace(/[\s()-]/g, '');
+  const subscriber = compact.startsWith('+251')
+    ? compact.slice(4)
+    : compact.startsWith('251')
+      ? compact.slice(3)
+      : compact.startsWith('0')
+        ? compact.slice(1)
+        : compact;
+  return `+251${subscriber}`;
+}
+
 const phone = z
   .string()
-  .trim()
-  .transform((value) => value.replace(/\s+/g, ''))
-  .pipe(
-    z
-      .string()
-      .regex(
-        /^\+251[79]\d{8}$/,
-        'Enter a valid Ethiopian phone number.',
-      ),
-  );
+  .transform(normalizePhone)
+  .pipe(z.string().regex(/^\+251[79]\d{8}$/, 'Enter a valid Ethiopian phone number.'));
 
 const password = z
   .string()
@@ -50,6 +54,19 @@ const refreshSchema = z.object({
   refreshToken: z.string().min(32).max(256),
 });
 
+const changePasswordSchema = z
+  .object({
+    currentPassword: z
+      .string()
+      .min(1, 'Enter your current password.')
+      .max(72)
+      .refine((value) => Buffer.byteLength(value, 'utf8') <= 72, {
+        message: 'Password is too long.',
+      }),
+    newPassword: password,
+  })
+  .strict();
+
 function parse(schema, value) {
   const result = schema.safeParse(value);
   if (!result.success) {
@@ -64,6 +81,7 @@ function parse(schema, value) {
 }
 
 module.exports = {
+  changePasswordSchema,
   loginSchema,
   parse,
   refreshSchema,

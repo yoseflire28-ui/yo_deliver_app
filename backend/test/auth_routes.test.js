@@ -57,6 +57,7 @@ test('customer and owner private routes require an authenticated session', async
     ['GET', '/users/me'],
     ['GET', '/users/12'],
     ['PUT', '/users/me'],
+    ['PATCH', '/users/me/password'],
     ['GET', '/owner/profile'],
     ['GET', '/owner/restaurant'],
   ];
@@ -65,7 +66,18 @@ test('customer and owner private routes require an authenticated session', async
     const response = await fetch(`${baseUrl}${path}`, {
       method,
       headers: { 'content-type': 'application/json' },
-      ...(method === 'PUT' ? { body: JSON.stringify({ fullName: 'Hana' }) } : {}),
+      ...(['PUT', 'PATCH'].includes(method)
+        ? {
+            body: JSON.stringify(
+              method === 'PUT'
+                ? { fullName: 'Hana' }
+                : {
+                    currentPassword: 'old-password',
+                    newPassword: 'new-secure-password',
+                  },
+            ),
+          }
+        : {}),
     });
     assert.equal(response.status, 401, `${method} ${path}`);
   }

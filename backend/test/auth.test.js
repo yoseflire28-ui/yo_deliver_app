@@ -38,6 +38,22 @@ test('registration normalizes customer fields and rejects malformed phone', () =
   assert.equal(input.fullName, 'Hana Tadesse');
   assert.equal(input.phone, '+251912345678');
   assert.equal(input.email, 'hana@example.com');
+  assert.equal(
+    parse(registerSchema, {
+      fullName: 'Hana Tadesse',
+      phone: '0912 345 678',
+      password: 'a-secure-password',
+    }).phone,
+    '+251912345678',
+  );
+  assert.equal(
+    parse(registerSchema, {
+      fullName: 'Hana Tadesse',
+      phone: '251-912-345-678',
+      password: 'a-secure-password',
+    }).phone,
+    '+251912345678',
+  );
   assert.throws(
     () => parse(registerSchema, {
       fullName: 'Hana Tadesse',

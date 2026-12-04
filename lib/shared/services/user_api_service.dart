@@ -39,6 +39,20 @@ class UserApiService {
     }
   }
 
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      await _api.dio.patch<void>(
+        'users/me/password',
+        data: {'currentPassword': currentPassword, 'newPassword': newPassword},
+      );
+    } on DioException catch (error) {
+      throw ApiException.fromDio(error);
+    }
+  }
+
   ApiUser _parseUser(dynamic response) {
     if (response is! Map || response['user'] is! Map) {
       throw const FormatException('The user response is invalid.');

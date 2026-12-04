@@ -346,17 +346,14 @@ class _OwnerLoginScreenState extends State<OwnerLoginScreen> {
                     TextFormField(
                       controller: _phone,
                       keyboardType: TextInputType.phone,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      maxLength: 9,
                       decoration: const InputDecoration(
                         labelText: 'Phone number',
                         prefixText: '+251 ',
                         prefixIcon: Icon(Icons.phone_outlined),
                       ),
-                      validator: (value) =>
-                          RegExp(r'^[79]\d{8}$').hasMatch(value?.trim() ?? '')
+                      validator: (value) => isValidEthiopianPhone(value ?? '')
                           ? null
-                          : 'Enter a valid 9-digit Ethiopian mobile number.',
+                          : 'Enter a valid Ethiopian mobile number.',
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -393,14 +390,13 @@ class _OwnerLoginScreenState extends State<OwnerLoginScreen> {
                     Align(
                       alignment: Alignment.centerRight,
                       child: TextButton(
-                        onPressed: () =>
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Password recovery is a frontend demo only.',
-                                ),
-                              ),
+                        onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Password recovery is unavailable until an SMS provider is configured.',
                             ),
+                          ),
+                        ),
                         child: const Text('Forgot password?'),
                       ),
                     ),
@@ -454,7 +450,7 @@ class _OwnerLoginScreenState extends State<OwnerLoginScreen> {
     setState(() => _loading = true);
     try {
       await AuthApiService.instance.login(
-        phone: '+251${_phone.text}',
+        phone: _phone.text,
         password: _password.text,
         role: 'restaurant_owner',
       );

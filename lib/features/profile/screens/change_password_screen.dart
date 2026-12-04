@@ -32,17 +32,36 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   }
 
   Future<void> _submit() async {
-    setState(() { _errorMsg = null; });
+    setState(() {
+      _errorMsg = null;
+    });
     if (!_formKey.currentState!.validate()) return;
-    if (_currentCtrl.text != 'password123') {
-      setState(() { _errorMsg = 'Current password is incorrect. (Hint: password123)'; });
-      return;
+    setState(() {
+      _loading = true;
+    });
+    try {
+      await UserApiService.instance.changePassword(
+        currentPassword: _currentCtrl.text,
+        newPassword: _newCtrl.text,
+      );
+      if (!mounted) return;
+      setState(() {
+        _success = true;
+      });
+      await Future.delayed(const Duration(seconds: 2));
+      if (mounted) Navigator.pop(context);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _errorMsg = error.message;
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+        });
+      }
     }
-    setState(() { _loading = true; });
-    await Future.delayed(const Duration(seconds: 2));
-    setState(() { _loading = false; _success = true; });
-    await Future.delayed(const Duration(seconds: 2));
-    if (mounted) Navigator.pop(context);
   }
 
   @override
@@ -54,7 +73,11 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         foregroundColor: AppColors.pureWhite,
         title: const Text(
           'Change Password',
-          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 20, color: AppColors.pureWhite),
+          style: TextStyle(
+            fontWeight: FontWeight.w900,
+            fontSize: 20,
+            color: AppColors.pureWhite,
+          ),
         ),
         centerTitle: true,
         elevation: 0,
@@ -77,12 +100,19 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.check_circle_rounded, color: Colors.green, size: 28),
+                      const Icon(
+                        Icons.check_circle_rounded,
+                        color: Colors.green,
+                        size: 28,
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           'Password changed successfully!',
-                          style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.primaryText),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primaryText,
+                          ),
                         ),
                       ),
                     ],
@@ -100,19 +130,45 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_rounded, color: Colors.red, size: 24),
+                      const Icon(
+                        Icons.error_rounded,
+                        color: Colors.red,
+                        size: 24,
+                      ),
                       const SizedBox(width: 10),
-                      Expanded(child: Text(_errorMsg!, style: const TextStyle(color: Colors.red))),
+                      Expanded(
+                        child: Text(
+                          _errorMsg!,
+                          style: const TextStyle(color: Colors.red),
+                        ),
+                      ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 16),
               ],
-              _buildPasswordField('Current Password', _currentCtrl, _showCurrent, () => setState(() => _showCurrent = !_showCurrent)),
+              _buildPasswordField(
+                'Current Password',
+                _currentCtrl,
+                _showCurrent,
+                () => setState(() => _showCurrent = !_showCurrent),
+              ),
               const SizedBox(height: 16),
-              _buildPasswordField('New Password', _newCtrl, _showNew, () => setState(() => _showNew = !_showNew), isNew: true),
+              _buildPasswordField(
+                'New Password',
+                _newCtrl,
+                _showNew,
+                () => setState(() => _showNew = !_showNew),
+                isNew: true,
+              ),
               const SizedBox(height: 16),
-              _buildPasswordField('Confirm New Password', _confirmCtrl, _showConfirm, () => setState(() => _showConfirm = !_showConfirm), isConfirm: true),
+              _buildPasswordField(
+                'Confirm New Password',
+                _confirmCtrl,
+                _showConfirm,
+                () => setState(() => _showConfirm = !_showConfirm),
+                isConfirm: true,
+              ),
               const SizedBox(height: 28),
               SizedBox(
                 width: double.infinity,
@@ -122,16 +178,27 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                     backgroundColor: AppColors.ember,
                     foregroundColor: AppColors.pureWhite,
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                     elevation: 0,
                   ),
                   child: _loading
                       ? const SizedBox(
                           width: 24,
                           height: 24,
-                          child: CircularProgressIndicator(color: AppColors.pureWhite, strokeWidth: 2.5),
+                          child: CircularProgressIndicator(
+                            color: AppColors.pureWhite,
+                            strokeWidth: 2.5,
+                          ),
                         )
-                      : const Text('Update Password', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                      : const Text(
+                          'Update Password',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 16,
+                          ),
+                        ),
                 ),
               ),
             ],
@@ -152,7 +219,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: AppColors.primaryText)),
+        Text(
+          label,
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 14,
+            color: AppColors.primaryText,
+          ),
+        ),
         const SizedBox(height: 8),
         Container(
           decoration: BoxDecoration(
@@ -166,16 +240,28 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
             style: TextStyle(color: AppColors.primaryText),
             decoration: InputDecoration(
               border: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 14,
+              ),
               suffixIcon: IconButton(
-                icon: Icon(visible ? Icons.visibility_off_rounded : Icons.visibility_rounded, color: AppColors.secondaryText),
+                icon: Icon(
+                  visible
+                      ? Icons.visibility_off_rounded
+                      : Icons.visibility_rounded,
+                  color: AppColors.secondaryText,
+                ),
                 onPressed: toggle,
               ),
             ),
             validator: (v) {
               if (v == null || v.isEmpty) return '$label is required';
-              if (isNew && v.length < 8) return 'Password must be at least 8 characters';
-              if (isConfirm && v != _newCtrl.text) return 'Passwords do not match';
+              if (isNew && v.length < 8) {
+                return 'Password must be at least 8 characters';
+              }
+              if (isConfirm && v != _newCtrl.text) {
+                return 'Passwords do not match';
+              }
               return null;
             },
           ),

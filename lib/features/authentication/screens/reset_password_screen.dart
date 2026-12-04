@@ -10,30 +10,22 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   bool _obscure = true;
-  bool _loading = false;
   String? _error;
 
   bool get _longEnough => _password.text.length >= 8;
   bool get _hasNumber => _password.text.contains(RegExp(r'[0-9]'));
   bool get _hasUpper => _password.text.contains(RegExp(r'[A-Z]'));
 
-  Future<void> _submit() async {
+  void _submit() {
     if (!_longEnough || !_hasNumber || !_hasUpper) {
       setState(() => _error = 'Your password does not meet all requirements.');
     } else if (_password.text != _confirm.text) {
       setState(() => _error = 'Passwords do not match.');
     } else {
       setState(() {
-        _loading = true;
-        _error = null;
+        _error =
+            'Password reset is unavailable until phone verification is configured.';
       });
-      await Future<void>.delayed(const Duration(milliseconds: 700));
-      if (mounted) {
-        Navigator.pushReplacement(
-          context,
-          AppRoutes.onboarding(const PasswordResetSuccessScreen()),
-        );
-      }
     }
   }
 
@@ -118,11 +110,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   ),
                 ),
               const SizedBox(height: 12),
-              PrimaryButton(
-                label: 'Reset Password',
-                onPressed: _submit,
-                loading: _loading,
-              ),
+              PrimaryButton(label: 'Reset Password', onPressed: _submit),
             ],
           ),
         ),

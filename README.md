@@ -64,8 +64,12 @@ Address management, customer cart/orders, and owner menu, restaurant-management,
 tables, promotions, and staff endpoints are still pending.
 
 Implemented profile endpoints include `GET /api/users/me`,
-`GET /api/users/:id` (self or admin only), and `PUT /api/users/me`. Owner
-endpoints include `POST /api/owner/auth/login`, `GET /api/owner/profile`,
+`GET /api/users/:id` (self or admin only), `PUT /api/users/me`, and
+`PATCH /api/users/me/password`. Password changes verify the current password,
+store a bcrypt hash, and revoke other active sessions. Authentication accepts
+Ethiopian subscriber numbers with or without the country prefix and normalizes
+them to `+251` before lookup. Owner endpoints include
+`POST /api/owner/auth/login`, `GET /api/owner/profile`,
 `GET /api/owner/restaurant`, `GET /api/owner/dashboard`, `GET /api/owner/orders`,
 `GET /api/owner/orders/:id`, and `PATCH /api/owner/orders/:id/status`. Owner
 order queries are scoped to a restaurant assigned to the authenticated account;
@@ -98,8 +102,12 @@ flutter run --dart-define=YO_API_BASE_URL=http://10.0.2.2:3000/api
 ```
 
 Use an HTTPS API URL for deployed builds. Customer and restaurant-owner login
-use the API, with tokens stored in secure storage. Customer registration is
-temporarily unavailable: the existing OTP screen is local-only, and no SMS
-verification provider is configured, so the API refuses to create unverified
-accounts. Configure and integrate server-side phone verification before
-enabling registration.
+use the API, with tokens stored in secure storage. Customer registration is temporarily unavailable: no SMS verification
+provider is configured, so the API refuses to create unverified accounts.
+Forgot-password and phone-change OTP workflows are disabled until an SMS
+provider is configured; the app does not simulate verification success.
+Waiter, rider, and administrator screens and management APIs are not
+implemented. Telebirr payment attempts are blocked and no success is reported.
+Customer order placement and account deletion are also blocked until their
+backend workflows exist. Configure the relevant providers and workflows before
+enabling these features.
