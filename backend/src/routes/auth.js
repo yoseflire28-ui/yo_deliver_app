@@ -4,7 +4,7 @@ const rateLimit = require('express-rate-limit');
 const pool = require('../db/pool');
 const HttpError = require('../errors/http-error');
 const { authenticate } = require('../middleware/authenticate');
-const { findPublicUser } = require('../auth/user-record');
+const { findPublicUser, publicUser } = require('../auth/user-record');
 const {
   assertAccessSecret,
   createAccessToken,
@@ -61,18 +61,6 @@ async function userRoles(connection, userId) {
     [userId],
   );
   return rows.map((row) => row.role_name);
-}
-
-function publicUser(user, roles) {
-  return {
-    id: String(user.user_id),
-    fullName: user.full_name,
-    phone: user.phone,
-    email: user.email,
-    profileImageUrl: user.profile_image_url,
-    accountStatus: user.account_status,
-    roles,
-  };
 }
 
 router.post('/register', authRateLimit, (_request, _response, next) => {

@@ -19,6 +19,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late final TextEditingController _emailController;
   late final TextEditingController _phoneController;
   late String _selectedPhoto;
+  bool _saving = false;
 
   @override
   void initState() {
@@ -42,32 +43,66 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     setState(() => _selectedPhoto = url);
   }
 
-  void _save() {
+  Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-
-    _profileService.updateProfile(
-      name: _nameController.text.trim(),
-      email: _emailController.text.trim(),
-      phone: _phoneController.text.trim(),
-      photoUrl: _selectedPhoto,
-    );
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Row(
-          children: [
-            Icon(Icons.check_circle_rounded, color: AppColors.pureWhite, size: 18),
-            SizedBox(width: 8),
-            Text('Profile changes saved successfully!'),
-          ],
+    if (_phoneController.text.trim() != _profileService.profile.phone) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Phone number changes require phone verification.'),
         ),
-        backgroundColor: AppColors.cardSurface,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-    );
+      );
+      return;
+    }
 
-    Navigator.pop(context);
+    setState(() => _saving = true);
+    try {
+      final user = await UserApiService.instance.updateCurrentUser(
+        fullName: _nameController.text.trim(),
+        email: _emailController.text.trim(),
+        profileImageUrl: _selectedPhoto,
+      );
+      await _profileService.updateProfile(
+        name: user.fullName,
+        email: user.email ?? '',
+        phone: user.phone,
+        photoUrl: user.profileImageUrl ?? '',
+      );
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Row(
+            children: [
+              Icon(
+                Icons.check_circle_rounded,
+                color: AppColors.pureWhite,
+                size: 18,
+              ),
+              SizedBox(width: 8),
+              Text('Profile changes saved successfully!'),
+            ],
+          ),
+          backgroundColor: AppColors.cardSurface,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      );
+      Navigator.pop(context);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.message)));
+    } on FormatException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('The profile response was invalid.')),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   @override
@@ -257,7 +292,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               flex: 2,
               child: PrimaryButton(
                 label: 'Save Changes',
-                onPressed: _save,
+                onPressed: _saving ? null : _save,
               ),
             ),
           ],

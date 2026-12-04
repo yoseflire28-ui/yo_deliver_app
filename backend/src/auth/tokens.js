@@ -5,9 +5,9 @@ const issuer = 'yo-deliver-api';
 const audience = 'yo-deliver-app';
 
 function getSecret() {
-  const secret = process.env.JWT_ACCESS_SECRET;
+  const secret = process.env.JWT_SECRET;
   if (!secret || Buffer.byteLength(secret, 'utf8') < 32) {
-    throw new Error('JWT_ACCESS_SECRET must contain at least 32 bytes.');
+    throw new Error('JWT_SECRET must contain at least 32 bytes.');
   }
   return secret;
 }

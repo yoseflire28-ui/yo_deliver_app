@@ -133,7 +133,11 @@ class _SalesSummaryTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final completed = orders
-        .where((order) => order.status == OwnerOrderStatus.completed)
+        .where(
+          (order) =>
+              order.status == OwnerOrderStatus.completed &&
+              order.paymentStatus == 'paid',
+        )
         .toList();
     final revenue = completed.fold<double>(
       0,
@@ -180,7 +184,9 @@ class _SalesSummaryTab extends StatelessWidget {
           )
           .fold<double>(0, (sum, order) => sum + order.amount);
     });
-    final allCompleted = OwnerOrdersService.instance.completedOrders;
+    final allCompleted = OwnerOrdersService.instance.completedOrders.where(
+      (order) => order.paymentStatus == 'paid',
+    );
     final allRevenue = allCompleted.fold<double>(
       0,
       (sum, order) => sum + order.amount,
@@ -189,6 +195,7 @@ class _SalesSummaryTab extends StatelessWidget {
         .where(
           (order) =>
               order.status == OwnerOrderStatus.completed &&
+              order.paymentStatus == 'paid' &&
               DateUtils.isSameDay(order.createdAt, now),
         )
         .fold<double>(0, (sum, order) => sum + order.amount);
@@ -196,6 +203,7 @@ class _SalesSummaryTab extends StatelessWidget {
         .where(
           (order) =>
               order.status == OwnerOrderStatus.completed &&
+              order.paymentStatus == 'paid' &&
               order.createdAt.isAfter(now.subtract(const Duration(days: 7))),
         )
         .fold<double>(0, (sum, order) => sum + order.amount);
@@ -203,6 +211,7 @@ class _SalesSummaryTab extends StatelessWidget {
         .where(
           (order) =>
               order.status == OwnerOrderStatus.completed &&
+              order.paymentStatus == 'paid' &&
               order.createdAt.year == now.year &&
               order.createdAt.month == now.month,
         )
@@ -224,6 +233,7 @@ class _SalesSummaryTab extends StatelessWidget {
               .where(
                 (order) =>
                     order.status == OwnerOrderStatus.completed &&
+                    order.paymentStatus == 'paid' &&
                     !order.createdAt.isBefore(previousStart) &&
                     order.createdAt.isBefore(comparisonStart),
               )
@@ -235,11 +245,6 @@ class _SalesSummaryTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const _OwnerDemoNotice(
-          message:
-              'Mock sales data for demonstration. These figures are not real earnings.',
-        ),
-        const SizedBox(height: 12),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -517,7 +522,10 @@ class _PopularFoodTabState extends State<_PopularFoodTab> {
   Widget build(BuildContext context) {
     final totals = <String, (int, double)>{};
     for (final order in widget.orders.where(
-      (order) => order.status == OwnerOrderStatus.completed,
+      (order) =>
+          order.status == OwnerOrderStatus.completed &&
+          order.paymentStatus != 'refunded' &&
+          order.paymentStatus != 'partially_refunded',
     )) {
       for (final item in order.items) {
         final current = totals[item.name] ?? (0, 0);
@@ -546,11 +554,6 @@ class _PopularFoodTabState extends State<_PopularFoodTab> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const _OwnerDemoNotice(
-          message:
-              'Mock item sales are calculated from completed demo order lines.',
-        ),
-        const SizedBox(height: 12),
         Row(
           children: [
             Expanded(
@@ -615,16 +618,6 @@ class _PopularFoodCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    OwnerFoodItem? food;
-    for (final candidate in OwnerFoodService.instance.foods) {
-      if (candidate.name == item.food) {
-        food = candidate;
-        break;
-      }
-    }
-    final category = food == null
-        ? 'Traditional'
-        : OwnerFoodService.instance.categoryName(food.categoryId);
     return Card(
       child: ListTile(
         leading: CircleAvatar(
@@ -636,7 +629,7 @@ class _PopularFoodCard extends StatelessWidget {
         ),
         title: Text(item.food),
         subtitle: Text(
-          '$category · ${item.quantity} sold · ${(share * 100).toStringAsFixed(0)}% of sales',
+          '${item.quantity} sold · ${(share * 100).toStringAsFixed(0)}% of sales',
         ),
         trailing: Text('${_formatEtb(item.revenue)} ETB'),
       ),
@@ -651,7 +644,11 @@ class _RevenuePaymentsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final completed = orders
-        .where((order) => order.status == OwnerOrderStatus.completed)
+        .where(
+          (order) =>
+              order.status == OwnerOrderStatus.completed &&
+              order.paymentStatus == 'paid',
+        )
         .toList();
     final gross = completed.fold<double>(0, (sum, order) => sum + order.amount);
     final cash = completed
@@ -659,54 +656,65 @@ class _RevenuePaymentsTab extends StatelessWidget {
         .fold<double>(0, (sum, order) => sum + order.amount);
     final online = completed
         .where(
-          (order) => order.paymentMethod.toLowerCase().contains('simulated'),
+          (order) => order.paymentMethod.toLowerCase().contains('telebirr'),
         )
         .fold<double>(0, (sum, order) => sum + order.amount);
     final pending = orders
-        .where((order) => order.paymentStatus == 'Pending')
+        .where(
+          (order) =>
+              order.paymentStatus == 'pending' ||
+              order.paymentStatus == 'unpaid',
+        )
+        .fold<double>(0, (sum, order) => sum + order.amount);
+    final failed = orders
+        .where((order) => order.paymentStatus == 'failed')
+        .fold<double>(0, (sum, order) => sum + order.amount);
+    final refunded = orders
+        .where(
+          (order) =>
+              order.paymentStatus == 'refunded' ||
+              order.paymentStatus == 'partially_refunded',
+        )
         .fold<double>(0, (sum, order) => sum + order.amount);
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const _OwnerDemoNotice(
-          message:
-              'Revenue and payment amounts use mock order data. No payment service is connected.',
-        ),
-        const SizedBox(height: 12),
         Text('Revenue details', style: Theme.of(context).textTheme.titleLarge),
         _OwnerAccountInfoRow(
           label: 'Gross sales',
           value: '${_formatEtb(gross)} ETB',
         ),
-        const _OwnerAccountInfoRow(label: 'Discounts', value: '0 ETB'),
-        const _OwnerAccountInfoRow(label: 'Refunds', value: '0 ETB'),
+        _OwnerAccountInfoRow(
+          label: 'Refunded order value',
+          value: '${_formatEtb(refunded)} ETB',
+        ),
         _OwnerAccountInfoRow(
           label: 'Net sales',
           value: '${_formatEtb(gross)} ETB',
         ),
         const SizedBox(height: 12),
-        Text(
-          'Payment summary · simulated',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
+        Text('Payment summary', style: Theme.of(context).textTheme.titleLarge),
         _OwnerAccountInfoRow(
           label: 'Cash payments',
           value: '${_formatEtb(cash)} ETB',
         ),
         _OwnerAccountInfoRow(
-          label: 'Online demo payments',
+          label: 'Telebirr payments',
           value: '${_formatEtb(online)} ETB',
         ),
         _OwnerAccountInfoRow(
           label: 'Pending payments',
           value: '${_formatEtb(pending)} ETB',
         ),
-        const _OwnerAccountInfoRow(label: 'Failed payments', value: '0 ETB'),
+        _OwnerAccountInfoRow(
+          label: 'Failed payments',
+          value: '${_formatEtb(failed)} ETB',
+        ),
         const SizedBox(height: 12),
         Text('Order totals', style: Theme.of(context).textTheme.titleLarge),
         for (final order in completed)
           ListTile(
-            title: Text(order.id),
+            title: Text(order.code),
             subtitle: Text('${order.paymentMethod} · ${order.paymentStatus}'),
             trailing: Text('${_formatEtb(order.amount)} ETB'),
           ),

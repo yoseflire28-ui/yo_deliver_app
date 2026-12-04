@@ -8,6 +8,7 @@ const {
   createRefreshHandler,
   revokeSession,
 } = require('./auth');
+const { createOwnerOrdersRouter } = require('./owner_orders');
 
 const router = express.Router();
 
@@ -57,5 +58,7 @@ router.get('/restaurant', async (request, response, next) => {
     next(error);
   }
 });
+
+router.use(createOwnerOrdersRouter(pool));
 
 module.exports = router;

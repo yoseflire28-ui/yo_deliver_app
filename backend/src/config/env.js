@@ -1,6 +1,7 @@
 const dotenv = require('dotenv');
+const path = require('node:path');
 
-dotenv.config();
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 function required(name) {
   const value = process.env[name];
@@ -23,6 +24,16 @@ if (sslSetting !== 'true') {
   throw new Error('DB_SSL must be set to true for TiDB Cloud connections.');
 }
 
+const databaseName = required('DB_NAME');
+if (databaseName !== 'yo_deliver') {
+  throw new Error('DB_NAME must be set to yo_deliver.');
+}
+
+const jwtSecret = required('JWT_SECRET');
+if (Buffer.byteLength(jwtSecret, 'utf8') < 32) {
+  throw new Error('JWT_SECRET must contain at least 32 bytes.');
+}
+
 const config = Object.freeze({
   port: getPort(process.env.PORT || '3000', 'PORT'),
   nodeEnv: process.env.NODE_ENV || 'development',
@@ -31,7 +42,7 @@ const config = Object.freeze({
     port: getPort(required('DB_PORT'), 'DB_PORT'),
     user: required('DB_USER'),
     password: required('DB_PASSWORD'),
-    name: required('DB_NAME'),
+    name: databaseName,
   }),
 });
 

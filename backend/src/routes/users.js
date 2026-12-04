@@ -22,7 +22,7 @@ const updateUserSchema = z
         z
           .string()
           .trim()
-          .max(2048)
+          .max(500)
           .url()
           .refine((value) => /^https?:/i.test(value)),
         z.null(),

@@ -115,6 +115,8 @@ Future<void> _confirmOwnerLogout(BuildContext context) async {
     }
   }
   if (!context.mounted) return;
+  OwnerApiService.instance.clear();
+  OwnerOrdersService.instance.clear();
   OwnerSettingsService.instance.endDemoSession();
   Navigator.of(context).pushAndRemoveUntil<void>(
     AppRoutes.feature(const OwnerLoginScreen()),

@@ -29,15 +29,17 @@ class _SignInScreenState extends State<SignInScreen> {
     }
     setState(() => _loading = true);
     try {
-      final user = await AuthApiService.instance.login(
+      await AuthApiService.instance.login(
         phone: _phone.text,
         password: _password.text,
         role: 'customer',
       );
+      final user = await UserApiService.instance.fetchCurrentUser();
       await ProfileService.instance.updateProfile(
         name: user.fullName,
         phone: user.phone,
-        email: user.email,
+        email: user.email ?? '',
+        photoUrl: user.profileImageUrl ?? '',
       );
       if (!mounted) return;
       Navigator.of(

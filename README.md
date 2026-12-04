@@ -57,15 +57,34 @@ samples, guidance on mobile development, and a full API reference.
 
 ## Backend API (initial integration)
 
-The Node.js API is in `backend/`. It currently provides database health and
-authentication endpoints; restaurant, menu, cart, order, and owner-management
-data endpoints have not yet been integrated.
+The Node.js API is in `backend/`. It currently provides database health,
+authentication, authenticated user-profile read/update, owner profile/restaurant
+reads, public restaurant/catalog reads, and owner dashboard/order workflows.
+Address management, customer cart/orders, and owner menu, restaurant-management,
+tables, promotions, and staff endpoints are still pending.
 
-1. Copy `backend/.env.example` to `backend/.env` and set the TiDB Cloud
-   connection values. The inspected application schema is `yo_deliver`; do not
-   use the TiDB system schema `sys` for application data.
-2. Set `JWT_ACCESS_SECRET` to a randomly generated secret with at least 32
-   bytes. Keep `.env` local; it is ignored by Git.
+Implemented profile endpoints include `GET /api/users/me`,
+`GET /api/users/:id` (self or admin only), and `PUT /api/users/me`. Owner
+endpoints include `POST /api/owner/auth/login`, `GET /api/owner/profile`,
+`GET /api/owner/restaurant`, `GET /api/owner/dashboard`, `GET /api/owner/orders`,
+`GET /api/owner/orders/:id`, and `PATCH /api/owner/orders/:id/status`. Owner
+order queries are scoped to a restaurant assigned to the authenticated account;
+status changes and history records are committed together. Dashboard and order
+screens load from the API and show empty/error states instead of demo orders.
+The current TiDB schema has no restaurant or owner assignments, so production
+order-management success paths cannot yet be exercised. Public catalog endpoints
+include `GET /api/restaurants`,
+`GET /api/restaurants/:id`, `GET /api/restaurants/:id/categories`, and
+`GET /api/restaurants/:id/food-items`. Restaurant discovery currently includes
+approved, non-suspended Hossana entries based on the existing `address_text`
+column; the inspected schema has no restaurant-to-service-area relation.
+
+1. From the repository root, copy `backend/.env.example` to `backend/.env`
+   with `Copy-Item backend\\.env.example backend\\.env`, then enter your
+   existing TiDB Cloud credentials in that local file. Set `DB_NAME=yo_deliver`;
+   the backend refuses to connect to another schema.
+2. Set `JWT_SECRET` in `backend/.env` to a locally generated secret with at
+   least 32 bytes. Do not paste it into chat or commit `.env`; Git ignores it.
 3. From `backend/`, run `npm ci`, `npm run db:check`, then `npm start`.
 4. Verify the API with `Invoke-RestMethod http://localhost:3000/api/health`.
    The health response reports API/database availability and contains no

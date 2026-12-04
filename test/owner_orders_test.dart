@@ -3,15 +3,34 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yo_deliver_app/app/app.dart';
 
 void main() {
-  test('order statuses only move through valid local transitions', () {
+  test('orders start empty instead of loading fabricated demo records', () {
     final service = OwnerOrdersService.instance;
-    final pending = service.orderById('YD-2051')!;
+    expect(service.orders, isEmpty);
+    expect(service.dashboard, isNull);
+  });
 
-    service.updateStatus(pending.id, OwnerOrderStatus.accepted);
-    expect(service.orderById(pending.id)?.status, OwnerOrderStatus.accepted);
+  test('owner order status transition rules match the backend workflow', () {
+    final service = OwnerOrdersService.instance;
     expect(
-      () => service.updateStatus(pending.id, OwnerOrderStatus.pending),
-      throwsStateError,
+      service.canTransition(
+        OwnerOrderStatus.pending,
+        OwnerOrderStatus.accepted,
+      ),
+      isTrue,
+    );
+    expect(
+      service.canTransition(
+        OwnerOrderStatus.preparing,
+        OwnerOrderStatus.accepted,
+      ),
+      isFalse,
+    );
+    expect(
+      service.canTransition(
+        OwnerOrderStatus.readyForPickup,
+        OwnerOrderStatus.completed,
+      ),
+      isTrue,
     );
   });
 

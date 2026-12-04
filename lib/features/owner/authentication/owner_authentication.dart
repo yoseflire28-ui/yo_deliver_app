@@ -5,6 +5,7 @@ enum OwnerOrderStatus {
   accepted,
   preparing,
   readyForPickup,
+  pickedUp,
   completed,
   rejected,
   cancelled,
@@ -16,6 +17,7 @@ extension OwnerOrderStatusLabel on OwnerOrderStatus {
     OwnerOrderStatus.accepted => 'Accepted',
     OwnerOrderStatus.preparing => 'Preparing',
     OwnerOrderStatus.readyForPickup => 'Ready for pickup',
+    OwnerOrderStatus.pickedUp => 'Picked up',
     OwnerOrderStatus.completed => 'Completed',
     OwnerOrderStatus.rejected => 'Rejected',
     OwnerOrderStatus.cancelled => 'Cancelled',
@@ -42,17 +44,19 @@ class OwnerOrderLine {
     required this.name,
     required this.quantity,
     required this.unitPrice,
+    required this.total,
   });
 
   final String name;
   final int quantity;
   final double unitPrice;
-  double get total => quantity * unitPrice;
+  final double total;
 }
 
 class OwnerOrder {
   const OwnerOrder({
     required this.id,
+    required this.code,
     required this.customerName,
     required this.phone,
     required this.amount,
@@ -65,6 +69,7 @@ class OwnerOrder {
   });
 
   final String id;
+  final String code;
   final String customerName;
   final String phone;
   final double amount;
@@ -77,6 +82,7 @@ class OwnerOrder {
 
   OwnerOrder copyWith({OwnerOrderStatus? status}) => OwnerOrder(
     id: id,
+    code: code,
     customerName: customerName,
     phone: phone,
     amount: amount,
@@ -87,117 +93,65 @@ class OwnerOrder {
     paymentMethod: paymentMethod,
     paymentStatus: paymentStatus,
   );
+
+  static OwnerOrder fromApi(ApiOwnerOrder order) => OwnerOrder(
+    id: order.id,
+    code: order.orderCode,
+    customerName: order.customerName,
+    phone: order.phone,
+    amount: order.amount,
+    createdAt: order.createdAt,
+    status: switch (order.status) {
+      'pending' => OwnerOrderStatus.pending,
+      'accepted' => OwnerOrderStatus.accepted,
+      'preparing' => OwnerOrderStatus.preparing,
+      'ready' => OwnerOrderStatus.readyForPickup,
+      'picked_up' => OwnerOrderStatus.pickedUp,
+      'served' => OwnerOrderStatus.completed,
+      'delivered' => OwnerOrderStatus.completed,
+      'collected' => OwnerOrderStatus.completed,
+      'rejected' => OwnerOrderStatus.rejected,
+      'cancelled' => OwnerOrderStatus.cancelled,
+      _ => throw const FormatException('The order status is invalid.'),
+    },
+    type: switch (order.type) {
+      'delivery' => OwnerOrderType.delivery,
+      'dine_in' => OwnerOrderType.dineIn,
+      'pickup' => OwnerOrderType.takeaway,
+      _ => throw const FormatException('The order type is invalid.'),
+    },
+    items: order.items
+        .map(
+          (item) => OwnerOrderLine(
+            name: item.name,
+            quantity: item.quantity,
+            unitPrice: item.unitPrice,
+            total: item.total,
+          ),
+        )
+        .toList(growable: false),
+    paymentMethod: switch (order.paymentMethod) {
+      'cash_on_delivery' => 'Cash on delivery',
+      'cash_at_restaurant' => 'Cash at restaurant',
+      'telebirr' => 'Telebirr',
+      'other' => 'Other',
+      null => 'Not available',
+      final method => method,
+    },
+    paymentStatus: order.paymentStatus ?? 'Not available',
+  );
 }
 
 class OwnerOrdersService extends ChangeNotifier {
-  OwnerOrdersService._() {
-    final today = DateTime.now();
-    _orders.addAll([
-      _mockOrder(
-        'YD-2051',
-        'Liya Tadesse',
-        485,
-        today,
-        OwnerOrderStatus.pending,
-        OwnerOrderType.delivery,
-        const [
-          OwnerOrderLine(name: 'Special Kitfo', quantity: 1, unitPrice: 350),
-          OwnerOrderLine(name: 'Fresh Juice', quantity: 1, unitPrice: 135),
-        ],
-      ),
-      _mockOrder(
-        'YD-2050',
-        'Dawit Alemu',
-        720,
-        today.subtract(const Duration(minutes: 24)),
-        OwnerOrderStatus.accepted,
-        OwnerOrderType.takeaway,
-        const [OwnerOrderLine(name: 'Doro Wot', quantity: 2, unitPrice: 360)],
-      ),
-      _mockOrder(
-        'YD-2049',
-        'Mekdes Girma',
-        560,
-        today.subtract(const Duration(hours: 1)),
-        OwnerOrderStatus.preparing,
-        OwnerOrderType.dineIn,
-        const [OwnerOrderLine(name: 'Tibs', quantity: 1, unitPrice: 560)],
-      ),
-      _mockOrder(
-        'YD-2048',
-        'Yonas Bekele',
-        440,
-        today.subtract(const Duration(hours: 2)),
-        OwnerOrderStatus.readyForPickup,
-        OwnerOrderType.delivery,
-        const [OwnerOrderLine(name: 'Beyaynetu', quantity: 2, unitPrice: 220)],
-      ),
-      _mockOrder(
-        'YD-2047',
-        'Hana Worku',
-        350,
-        today.subtract(const Duration(hours: 4)),
-        OwnerOrderStatus.completed,
-        OwnerOrderType.takeaway,
-        const [OwnerOrderLine(name: 'Shiro', quantity: 2, unitPrice: 175)],
-      ),
-      _mockOrder(
-        'YD-2046',
-        'Samuel Tesfaye',
-        680,
-        today.subtract(const Duration(days: 1)),
-        OwnerOrderStatus.completed,
-        OwnerOrderType.delivery,
-        const [OwnerOrderLine(name: 'Kitfo', quantity: 2, unitPrice: 340)],
-      ),
-      _mockOrder(
-        'YD-2045',
-        'Rahel Ayele',
-        310,
-        today.subtract(const Duration(hours: 3)),
-        OwnerOrderStatus.rejected,
-        OwnerOrderType.delivery,
-        const [OwnerOrderLine(name: 'Firfir', quantity: 2, unitPrice: 155)],
-      ),
-      _mockOrder(
-        'YD-2044',
-        'Abel Fikru',
-        260,
-        today.subtract(const Duration(days: 2)),
-        OwnerOrderStatus.cancelled,
-        OwnerOrderType.dineIn,
-        const [OwnerOrderLine(name: 'Coffee', quantity: 2, unitPrice: 130)],
-      ),
-    ]);
-  }
+  OwnerOrdersService._();
 
   static final instance = OwnerOrdersService._();
-  final List<OwnerOrder> _orders = [];
-
-  OwnerOrder _mockOrder(
-    String id,
-    String customer,
-    double amount,
-    DateTime date,
-    OwnerOrderStatus status,
-    OwnerOrderType type,
-    List<OwnerOrderLine> items,
-  ) => OwnerOrder(
-    id: id,
-    customerName: customer,
-    phone: '+251 911 000 000',
-    amount: amount,
-    createdAt: date,
-    status: status,
-    type: type,
-    items: items,
-    paymentMethod: id == 'YD-2047'
-        ? 'Simulated online'
-        : type == OwnerOrderType.delivery
-        ? 'Cash on delivery'
-        : 'Cash',
-    paymentStatus: status == OwnerOrderStatus.completed ? 'Paid' : 'Pending',
-  );
+  List<OwnerOrder> _orders = const [];
+  ApiOwnerDashboard? dashboard;
+  bool isLoading = false;
+  bool hasMoreOrders = false;
+  int _nextOrderOffset = 0;
+  String? errorMessage;
 
   List<OwnerOrder> get orders => List.unmodifiable(_orders);
   List<OwnerOrder> get activeOrders =>
@@ -206,15 +160,69 @@ class OwnerOrdersService extends ChangeNotifier {
       .where((order) => order.status == OwnerOrderStatus.completed)
       .toList();
   int get pendingCount =>
+      dashboard?.pendingOrders ??
       _orders.where((order) => order.status == OwnerOrderStatus.pending).length;
-  int get completedCount => completedOrders.length;
-  double get todayRevenue => _orders
-      .where(
-        (order) =>
-            order.status == OwnerOrderStatus.completed &&
-            DateUtils.isSameDay(order.createdAt, DateTime.now()),
-      )
-      .fold(0, (total, order) => total + order.amount);
+  int get completedCount =>
+      dashboard?.completedOrders ?? completedOrders.length;
+  double get todayRevenue => dashboard?.todayRevenue ?? 0;
+
+  Future<void> loadDashboard() async {
+    isLoading = true;
+    errorMessage = null;
+    notifyListeners();
+    try {
+      dashboard = await OwnerApiService.instance.loadDashboard();
+      await _fetchOrders();
+    } on ApiException catch (error) {
+      errorMessage = error.message;
+    } on FormatException {
+      errorMessage = 'The dashboard response from the server was invalid.';
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> loadOrders({bool loadMore = false}) async {
+    isLoading = true;
+    errorMessage = null;
+    notifyListeners();
+    try {
+      await _fetchOrders(loadMore: loadMore);
+    } on ApiException catch (error) {
+      errorMessage = error.message;
+    } on FormatException {
+      errorMessage = 'The orders response from the server was invalid.';
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void clear() {
+    _orders = const [];
+    dashboard = null;
+    isLoading = false;
+    hasMoreOrders = false;
+    _nextOrderOffset = 0;
+    errorMessage = null;
+    notifyListeners();
+  }
+
+  Future<void> _fetchOrders({bool loadMore = false}) async {
+    const pageSize = 100;
+    if (!loadMore) {
+      _orders = const [];
+      _nextOrderOffset = 0;
+    }
+    final page = await OwnerApiService.instance.loadOrders(
+      limit: pageSize,
+      offset: _nextOrderOffset,
+    );
+    _orders = List.unmodifiable([..._orders, ...page.map(OwnerOrder.fromApi)]);
+    _nextOrderOffset += page.length;
+    hasMoreOrders = page.length == pageSize;
+  }
 
   OwnerOrder? orderById(String id) {
     for (final order in _orders) {
@@ -236,12 +244,13 @@ class OwnerOrdersService extends ChangeNotifier {
               to == OwnerOrderStatus.cancelled,
         OwnerOrderStatus.readyForPickup =>
           to == OwnerOrderStatus.completed || to == OwnerOrderStatus.cancelled,
-        OwnerOrderStatus.completed ||
-        OwnerOrderStatus.rejected ||
+        OwnerOrderStatus.pickedUp => false,
+        OwnerOrderStatus.completed => false,
+        OwnerOrderStatus.rejected => false,
         OwnerOrderStatus.cancelled => false,
       };
 
-  void updateStatus(String id, OwnerOrderStatus status) {
+  Future<void> updateStatus(String id, OwnerOrderStatus status) async {
     final index = _orders.indexWhere((order) => order.id == id);
     if (index < 0) throw StateError('Order no longer exists.');
     if (!canTransition(_orders[index].status, status)) {
@@ -249,8 +258,29 @@ class OwnerOrdersService extends ChangeNotifier {
         'An order cannot move from ${_orders[index].status.label} to ${status.label}.',
       );
     }
+    await OwnerApiService.instance.updateOrderStatus(
+      orderId: id,
+      status: _apiStatus(_orders[index], status),
+    );
     _orders[index] = _orders[index].copyWith(status: status);
     notifyListeners();
+    await loadOrders();
+  }
+
+  String _apiStatus(OwnerOrder order, OwnerOrderStatus status) {
+    if (status == OwnerOrderStatus.accepted) return 'accepted';
+    if (status == OwnerOrderStatus.preparing) return 'preparing';
+    if (status == OwnerOrderStatus.readyForPickup) return 'ready';
+    if (status == OwnerOrderStatus.completed) {
+      return switch (order.type) {
+        OwnerOrderType.delivery => 'delivered',
+        OwnerOrderType.dineIn => 'served',
+        OwnerOrderType.takeaway => 'collected',
+      };
+    }
+    if (status == OwnerOrderStatus.rejected) return 'rejected';
+    if (status == OwnerOrderStatus.cancelled) return 'cancelled';
+    throw StateError('This order status cannot be set by the owner.');
   }
 }
 
@@ -423,11 +453,16 @@ class _OwnerLoginScreenState extends State<OwnerLoginScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
     try {
-      final user = await AuthApiService.instance.login(
+      await AuthApiService.instance.login(
         phone: '+251${_phone.text}',
         password: _password.text,
         role: 'restaurant_owner',
       );
+      await OwnerApiService.instance.loadProfileAndRestaurants();
+      final user = OwnerApiService.instance.profile;
+      if (user == null) {
+        throw const FormatException('The owner profile is incomplete.');
+      }
       OwnerSettingsService.instance.startAuthenticatedSession(
         fullName: user.fullName,
         phone: user.phone,
@@ -521,13 +556,25 @@ class _OwnerMainShellState extends State<OwnerMainShell> {
   );
 }
 
-class OwnerDashboardScreen extends StatelessWidget {
+class OwnerDashboardScreen extends StatefulWidget {
   const OwnerDashboardScreen({super.key});
+
+  @override
+  State<OwnerDashboardScreen> createState() => _OwnerDashboardScreenState();
+}
+
+class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
+  @override
+  void initState() {
+    super.initState();
+    OwnerOrdersService.instance.loadDashboard();
+  }
 
   @override
   Widget build(BuildContext context) {
     final orders = OwnerOrdersService.instance;
     final operations = OwnerRestaurantOperations.instance;
+    final ownerData = OwnerApiService.instance;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Owner Dashboard'),
@@ -541,123 +588,166 @@ class OwnerDashboardScreen extends StatelessWidget {
         ],
       ),
       body: AnimatedBuilder(
-        animation: Listenable.merge([orders, operations]),
-        builder: (context, _) => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          children: [
-            Text(
-              'Good ${DateTime.now().hour < 12 ? 'morning' : 'afternoon'}, ${OwnerSettingsService.instance.account.firstName}',
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 4),
-            const Text(RestaurantTableService.restaurantName),
-            const SizedBox(height: 16),
-            Card(
-              child: ListTile(
-                title: Text('Restaurant ${operations.status.label}'),
-                subtitle: Text(
-                  operations.status == RestaurantAvailability.open
-                      ? 'Currently accepting new orders'
-                      : 'Ordering is not currently available',
-                ),
-                leading: const Icon(Icons.storefront_outlined),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () =>
-                    _ownerPush(context, const OwnerRestaurantStatusScreen()),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                _OwnerStatCard(
-                  title: "Today's revenue",
-                  value: '${_formatEtb(orders.todayRevenue)} ETB',
-                  icon: Icons.payments_outlined,
-                ),
-                _OwnerStatCard(
-                  title: 'Total orders',
-                  value: '${orders.orders.length}',
-                  icon: Icons.receipt_long_outlined,
-                ),
-                _OwnerStatCard(
-                  title: 'Pending orders',
-                  value: '${orders.pendingCount}',
-                  icon: Icons.hourglass_bottom_rounded,
-                ),
-                _OwnerStatCard(
-                  title: 'Completed',
-                  value: '${orders.completedCount}',
-                  icon: Icons.check_circle_outline_rounded,
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Recent orders',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                TextButton(
-                  onPressed: () => _ownerSelectTab(context, 1),
-                  child: const Text('View all'),
-                ),
-              ],
-            ),
-            for (final order in orders.orders.take(4))
-              _OwnerOrderTile(
-                order: order,
-                onTap: () => _ownerPush(
-                  context,
-                  OwnerOrderDetailsScreen(orderId: order.id),
-                ),
-              ),
-            const SizedBox(height: 16),
-            Text(
-              'Popular food items',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 8),
-            for (final food in const [
-              ('Special Kitfo', 'Traditional · 42 orders'),
-              ('Doro Wot', 'Traditional · 35 orders'),
-              ('Tibs', 'Grilled · 28 orders'),
-            ])
-              Card(
-                child: ListTile(
-                  leading: const CircleAvatar(
-                    backgroundColor: OwnerColors.unselectedChip,
-                    child: Icon(
-                      Icons.restaurant_rounded,
-                      color: OwnerColors.primary,
+        animation: Listenable.merge([orders, operations, ownerData]),
+        builder: (context, _) {
+          final restaurant = ownerData.restaurant;
+          final status = restaurant?.status;
+          final dashboard = orders.dashboard;
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            children: [
+              if (orders.isLoading) const LinearProgressIndicator(),
+              if (orders.errorMessage != null)
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.error_outline_rounded),
+                    title: Text(orders.errorMessage!),
+                    trailing: IconButton(
+                      tooltip: 'Retry',
+                      onPressed: orders.loadDashboard,
+                      icon: const Icon(Icons.refresh_rounded),
                     ),
                   ),
-                  title: Text(food.$1),
-                  subtitle: Text(food.$2),
+                ),
+              Text(
+                'Good ${DateTime.now().hour < 12 ? 'morning' : 'afternoon'}, ${OwnerSettingsService.instance.account.firstName}',
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 4),
+              Text(restaurant?.name ?? 'No restaurant linked to this account'),
+              const SizedBox(height: 16),
+              Card(
+                child: ListTile(
+                  title: Text(
+                    status == null
+                        ? 'Restaurant status unavailable'
+                        : 'Restaurant ${status.replaceAll('_', ' ')}',
+                  ),
+                  subtitle: Text(
+                    restaurant == null
+                        ? 'No restaurant is assigned to this owner account.'
+                        : 'Approval: ${restaurant.approvalStatus ?? 'unknown'}',
+                  ),
+                  leading: const Icon(Icons.storefront_outlined),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () =>
+                      _ownerPush(context, const OwnerRestaurantStatusScreen()),
                 ),
               ),
-            const SizedBox(height: 14),
-            Container(
-              height: 150,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: OwnerColors.cardSurface,
-                borderRadius: BorderRadius.circular(18),
-              ),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
                 children: [
-                  Text('Sales snapshot · demo'),
-                  SizedBox(height: 12),
-                  Expanded(child: _OwnerMiniSalesChart()),
+                  _OwnerStatCard(
+                    title: "Today's revenue",
+                    value: '${_formatEtb(orders.todayRevenue)} ETB',
+                    icon: Icons.payments_outlined,
+                  ),
+                  _OwnerStatCard(
+                    title: 'Total orders',
+                    value: '${dashboard?.totalOrders ?? 0}',
+                    icon: Icons.receipt_long_outlined,
+                  ),
+                  _OwnerStatCard(
+                    title: 'Pending orders',
+                    value: '${dashboard?.pendingOrders ?? 0}',
+                    icon: Icons.hourglass_bottom_rounded,
+                  ),
+                  _OwnerStatCard(
+                    title: 'Completed',
+                    value: '${dashboard?.completedOrders ?? 0}',
+                    icon: Icons.check_circle_outline_rounded,
+                  ),
+                  _OwnerStatCard(
+                    title: 'Food items',
+                    value: '${dashboard?.foodItems ?? 0}',
+                    icon: Icons.restaurant_menu_rounded,
+                  ),
                 ],
               ),
-            ),
-          ],
-        ),
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Recent orders',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  TextButton(
+                    onPressed: () => _ownerSelectTab(context, 1),
+                    child: const Text('View all'),
+                  ),
+                ],
+              ),
+              if (orders.orders.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: Text('No orders have been placed yet.'),
+                )
+              else
+                for (final order in orders.orders.take(4))
+                  _OwnerOrderTile(
+                    order: order,
+                    onTap: () => _ownerPush(
+                      context,
+                      OwnerOrderDetailsScreen(orderId: order.id),
+                    ),
+                  ),
+              const SizedBox(height: 16),
+              Text(
+                'Popular food items',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 8),
+              if (dashboard?.popularFood.isEmpty ?? true)
+                const Text('No completed food sales yet.')
+              else
+                for (final food in dashboard!.popularFood)
+                  Card(
+                    child: ListTile(
+                      leading: const CircleAvatar(
+                        backgroundColor: OwnerColors.unselectedChip,
+                        child: Icon(
+                          Icons.restaurant_rounded,
+                          color: OwnerColors.primary,
+                        ),
+                      ),
+                      title: Text(food.food),
+                      subtitle: Text('${food.quantity} sold'),
+                    ),
+                  ),
+              const SizedBox(height: 14),
+              Container(
+                height: 150,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: OwnerColors.cardSurface,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Paid sales · last 7 days'),
+                    SizedBox(height: 12),
+                    Expanded(
+                      child: dashboard == null || dashboard.salesTrend.isEmpty
+                          ? Center(
+                              child: Text(
+                                'No paid sales recorded.',
+                                style: TextStyle(
+                                  color: OwnerColors.secondaryText,
+                                ),
+                              ),
+                            )
+                          : _OwnerMiniSalesChart(sales: dashboard.salesTrend),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -696,30 +786,38 @@ class _OwnerStatCard extends StatelessWidget {
 }
 
 class _OwnerMiniSalesChart extends StatelessWidget {
-  const _OwnerMiniSalesChart();
+  const _OwnerMiniSalesChart({required this.sales});
+
+  final List<ApiSalesDay> sales;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.end,
-    children: [
-      for (final height in const [0.35, 0.62, 0.46, 0.9, 0.71, 0.56, 1.0])
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: FractionallySizedBox(
-              heightFactor: height,
-              alignment: Alignment.bottomCenter,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: OwnerColors.primary,
-                  borderRadius: BorderRadius.circular(5),
+  Widget build(BuildContext context) {
+    final maximum = sales.fold<double>(
+      0,
+      (value, item) => item.revenue > value ? item.revenue : value,
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        for (final item in sales)
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: FractionallySizedBox(
+                heightFactor: maximum == 0 ? 0.05 : item.revenue / maximum,
+                alignment: Alignment.bottomCenter,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: OwnerColors.primary,
+                    borderRadius: BorderRadius.circular(5),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 class OwnerOrdersScreen extends StatefulWidget {
@@ -734,6 +832,14 @@ class _OwnerOrdersScreenState extends State<OwnerOrdersScreen> {
   String _query = '';
   OwnerOrderStatus? _status;
   DateTimeRange? _dateRange;
+
+  @override
+  void initState() {
+    super.initState();
+    if (OwnerSettingsService.instance.ownerSessionActive) {
+      OwnerOrdersService.instance.loadOrders();
+    }
+  }
 
   @override
   void dispose() {
@@ -788,6 +894,20 @@ class _OwnerOrdersScreenState extends State<OwnerOrdersScreen> {
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
+            if (OwnerOrdersService.instance.isLoading)
+              const LinearProgressIndicator(),
+            if (OwnerOrdersService.instance.errorMessage != null)
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.error_outline_rounded),
+                  title: Text(OwnerOrdersService.instance.errorMessage!),
+                  trailing: IconButton(
+                    tooltip: 'Retry',
+                    onPressed: OwnerOrdersService.instance.loadOrders,
+                    icon: const Icon(Icons.refresh_rounded),
+                  ),
+                ),
+              ),
             TextField(
               controller: _search,
               onChanged: (value) => setState(() => _query = value.trim()),
@@ -855,6 +975,17 @@ class _OwnerOrdersScreenState extends State<OwnerOrdersScreen> {
               orders: history,
               emptyText: 'No completed orders match your search.',
             ),
+            if (OwnerOrdersService.instance.hasMoreOrders)
+              Center(
+                child: TextButton(
+                  onPressed: OwnerOrdersService.instance.isLoading
+                      ? null
+                      : () => OwnerOrdersService.instance.loadOrders(
+                          loadMore: true,
+                        ),
+                  child: const Text('Load more orders'),
+                ),
+              ),
           ],
         );
       },
@@ -917,7 +1048,7 @@ class _OwnerOrderTile extends StatelessWidget {
     child: ListTile(
       onTap: onTap,
       minVerticalPadding: 12,
-      title: Text('${order.id} · ${order.customerName}'),
+      title: Text('${order.code} · ${order.customerName}'),
       subtitle: Text(
         '${order.type.label} · ${_ownerDateTime(order.createdAt)}\n${order.status.label}',
       ),
@@ -942,7 +1073,23 @@ class OwnerIncomingOrdersScreen extends StatelessWidget {
           .toList();
       return Scaffold(
         appBar: AppBar(title: const Text('Incoming orders')),
-        body: incoming.isEmpty
+        body: OwnerOrdersService.instance.isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : OwnerOrdersService.instance.errorMessage != null
+            ? Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(OwnerOrdersService.instance.errorMessage!),
+                    const SizedBox(height: 8),
+                    FilledButton(
+                      onPressed: OwnerOrdersService.instance.loadOrders,
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              )
+            : incoming.isEmpty
             ? const Center(child: Text('You are all caught up.'))
             : ListView(
                 padding: const EdgeInsets.all(16),
@@ -963,7 +1110,7 @@ class OwnerIncomingOrdersScreen extends StatelessWidget {
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    'New order ${order.id}',
+                                    'New order ${order.code}',
                                     style: Theme.of(
                                       context,
                                     ).textTheme.titleMedium,
@@ -1015,7 +1162,7 @@ class OwnerIncomingOrdersScreen extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('$action order ${order.id}?'),
+        title: Text('$action order ${order.code}?'),
         content: Text(
           'Confirm that you want to ${action.toLowerCase()} this order.',
         ),
@@ -1032,15 +1179,24 @@ class OwnerIncomingOrdersScreen extends StatelessWidget {
       ),
     );
     if (confirmed == true) {
-      OwnerOrdersService.instance.updateStatus(
-        order.id,
-        accept ? OwnerOrderStatus.accepted : OwnerOrderStatus.rejected,
-      );
+      try {
+        await OwnerOrdersService.instance.updateStatus(
+          order.id,
+          accept ? OwnerOrderStatus.accepted : OwnerOrderStatus.rejected,
+        );
+      } on ApiException catch (error) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(error.message)));
+        }
+        return;
+      }
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Order ${order.id} ${accept ? 'accepted' : 'rejected'}.',
+              'Order ${order.code} ${accept ? 'accepted' : 'rejected'}.',
             ),
           ),
         );
@@ -1064,7 +1220,7 @@ class OwnerOrderDetailsScreen extends StatelessWidget {
         );
       }
       return Scaffold(
-        appBar: AppBar(title: Text('Order ${order.id}')),
+        appBar: AppBar(title: Text('Order ${order.code}')),
         body: ListView(
           padding: const EdgeInsets.all(20),
           children: [
@@ -1133,7 +1289,7 @@ class OwnerOrderProgressScreen extends StatelessWidget {
       }
       final next = _validNextStatuses(order.status);
       return Scaffold(
-        appBar: AppBar(title: Text('Progress · ${order.id}')),
+        appBar: AppBar(title: Text('Progress · ${order.code}')),
         body: ListView(
           padding: const EdgeInsets.all(20),
           children: [
@@ -1156,7 +1312,11 @@ class OwnerOrderProgressScreen extends StatelessWidget {
                     : null,
               ),
             if (next.isEmpty)
-              const Text('This order has reached a final status.'),
+              Text(
+                order.status == OwnerOrderStatus.pickedUp
+                    ? 'This order is with the rider; delivery status is no longer managed here.'
+                    : 'This order has reached a final status.',
+              ),
           ],
         ),
       );
@@ -1184,7 +1344,8 @@ class OwnerOrderProgressScreen extends StatelessWidget {
         ],
         OwnerOrderStatus.completed ||
         OwnerOrderStatus.rejected ||
-        OwnerOrderStatus.cancelled => const [],
+        OwnerOrderStatus.cancelled ||
+        OwnerOrderStatus.pickedUp => const [],
       };
 
   Future<void> _updateStatus(
@@ -1196,7 +1357,7 @@ class OwnerOrderProgressScreen extends StatelessWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: Text('Update to ${next.label}?'),
-        content: Text('Order ${order.id} will move to ${next.label}.'),
+        content: Text('Order ${order.code} will move to ${next.label}.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -1210,7 +1371,16 @@ class OwnerOrderProgressScreen extends StatelessWidget {
       ),
     );
     if (confirmed == true) {
-      OwnerOrdersService.instance.updateStatus(order.id, next);
+      try {
+        await OwnerOrdersService.instance.updateStatus(order.id, next);
+      } on ApiException catch (error) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(error.message)));
+        }
+        return;
+      }
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Order is now ${next.label.toLowerCase()}.')),

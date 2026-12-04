@@ -17,7 +17,7 @@ class ApiClient {
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
-          if (!_isAuthEndpoint(options.path)) {
+          if (!_isTokenlessAuthEndpoint(options.path)) {
             final scope = _scopeForPath(options.path);
             final token = await _storage.read(key: _accessTokenKey(scope));
             if (token != null) {
@@ -77,12 +77,11 @@ class ApiClient {
     return normalizedPath.startsWith('owner/') ? 'owner' : 'customer';
   }
 
-  bool _isAuthEndpoint(String path) {
+  bool _isTokenlessAuthEndpoint(String path) {
     final normalizedPath = path.startsWith('/') ? path : '/$path';
     return normalizedPath.endsWith('/auth/login') ||
         normalizedPath.endsWith('/auth/register') ||
-        normalizedPath.endsWith('/auth/refresh') ||
-        normalizedPath.endsWith('/auth/logout');
+        normalizedPath.endsWith('/auth/refresh');
   }
 
   Future<String?> _refreshAccessTokenFor(String scope) async {
@@ -138,7 +137,7 @@ class ApiClient {
   ) async {
     final request = error.requestOptions;
     if (error.response?.statusCode != 401 ||
-        _isAuthEndpoint(request.path) ||
+        _isTokenlessAuthEndpoint(request.path) ||
         request.extra['authRetry'] == true) {
       handler.next(error);
       return;

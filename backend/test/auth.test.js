@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 
-process.env.JWT_ACCESS_SECRET =
+process.env.JWT_SECRET =
   'test-only-jwt-secret-with-more-than-thirty-two-bytes';
 
 const {

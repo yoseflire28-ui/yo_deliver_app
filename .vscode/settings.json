@@ -1,3 +1,4 @@
 {
-    "cmake.sourceDirectory": "C:/Users/hp/Documents/yo_deliver_app/linux"
+    "cmake.sourceDirectory": "C:/Users/hp/Documents/yo_deliver_app/linux",
+    "python.terminal.useEnvFile": true
 }
