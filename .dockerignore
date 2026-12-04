@@ -1,0 +1,12 @@
+.git
+.idea
+.dart_tool
+.pub
+.pub-cache
+.flutter-plugins
+.flutter-plugins-dependencies
+build
+**/build
+**/.gradle
+**/local.properties
+coverage

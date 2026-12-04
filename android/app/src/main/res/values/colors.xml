@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#F97316</color>
+    <color name="splash_background">#121212</color>
+    <color name="brand_primary">#FF6B00</color>
+    <color name="button_gradient_start">#FF8A00</color>
+    <color name="button_gradient_end">#FF4D00</color>
+    <color name="logo_accent">#E8480C</color>
+</resources>
